@@ -28,12 +28,18 @@ docker compose -f docker/docker-compose.yml run --rm app \
 
 ### Actual verification result
 
-Not yet runnable on this host. On 2026-12-08 UTC, the build command reached the
-local Docker client but failed before building because this user cannot access
-`/var/run/docker.sock` (the socket belongs to group `docker`, which is not in
-the current user's groups). An attempted non-interactive `sudo docker` command
-also required a password. No tool versions are claimed as container-verified.
+The initial system Docker socket was inaccessible to this user. On 2026-12-08
+UTC, Rootless Docker was initialized successfully instead; its user service is
+active and the Docker client/server both report version 29.10.1.
 
-After Docker access is granted, rerun the two commands above and replace this
-section with their literal output.
+Image verification remains pending. Two builds were attempted with the rootless
+context. Both reached the Dockerfile and then stopped while resolving Docker
+Hub metadata for `docker.io/library/node:22-bookworm`; they did not reach the
+image's dependency-installation or verification steps. The second attempt also
+removed the optional Dockerfile frontend directive, so it is not the cause.
+No tool versions are claimed as container-verified.
+
+Resolve rootless Docker access to the configured container registry (or provide
+the institution's registry mirror), then rerun the two commands above and
+replace this section with their literal output.
 

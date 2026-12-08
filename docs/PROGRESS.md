@@ -37,12 +37,28 @@ srw-rw---- 1 root docker ... /var/run/docker.sock
 
 sudo -n docker version --format '{{.Server.Version}}'
 sudo: a password is required
+
+dockerd-rootless-setuptool.sh check
+[INFO] Requirements are satisfied
+
+dockerd-rootless-setuptool.sh install
+[INFO] Installed docker.service successfully.
+[INFO] Using CLI context "rootless"
+
+docker version (rootless context)
+Client and Server: Docker Engine 29.10.1
+
+docker compose -f docker/docker-compose.yml build
+# build definition loaded successfully
+# stopped at: load metadata for docker.io/library/node:22-bookworm
 ```
 
 Remaining:
 
-- Blocked: build the image and record the actual tool versions from the
-  verification container. The current user lacks Docker socket access and has
-  no passwordless sudo; no Podman or nerdctl alternative is installed.
+- Blocked: rootless Docker cannot resolve the Docker Hub metadata for the Node
+  base image. The build was tried both with and without the optional remote
+  Dockerfile frontend, so the remaining issue is registry/network access.
+- Build the image and record actual tool versions from the verification
+  container once a registry connection or mirror is available.
 - Commit the completed Stage 1 environment definition.
 

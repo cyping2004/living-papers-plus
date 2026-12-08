@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # Upstream CI tests Node 20.x and 22.x; use the newer supported LTS line.
 FROM node:22-bookworm
 
