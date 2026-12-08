@@ -2,7 +2,7 @@
 
 ## Stage 1 — environment
 
-Status: in progress.
+Status: complete (2026-12-08 UTC).
 
 Completed so far:
 
@@ -61,10 +61,22 @@ image ID 452a97b71465, size 1.64GB
 docker compose -f docker/docker-compose.yml build
 # metadata from docker.m.daocloud.io loaded successfully
 # installing 195 packages (555 MB archives; TeX/R/Chromium)
+
+docker compose -f docker/docker-compose.yml run --rm app \
+  /usr/local/bin/verify-living-papers-environment
+exit status: 0
+node: v22.23.5
+pandoc: 2.19.2
+pdflatex: TeX Live 2022/Debian
+bibtex: TeX Live 2022/Debian
+xelatex: TeX Live 2022/Debian
+knitr: 1.42
+chromium: 156.0.8078.129
+python: 3.11.2
 ```
 
 Remaining:
 
-- Build the image and record actual tool versions from the verification
-  container after the first package-installation build finishes.
+- No Stage 1 blockers. Stage 2 begins by adding the upstream repository as a
+  Git submodule; `upstream/` remains unmodified thereafter.
 
