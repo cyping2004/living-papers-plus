@@ -4,14 +4,19 @@ FROM docker.m.daocloud.io/library/node:22-bookworm
 
 ARG DEBIAN_FRONTEND=noninteractive
 ARG PANDOC_VERSION=2.19.2
+ARG DEBIAN_MIRROR=https://mirrors.tuna.tsinghua.edu.cn
 
 ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium \
     PUPPETEER_SKIP_DOWNLOAD=true \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-RUN apt-get update \
- && apt-get install --no-install-recommends -y \
+RUN sed -i "s|http://deb.debian.org/debian|${DEBIAN_MIRROR}/debian|g; s|http://deb.debian.org/debian-security|${DEBIAN_MIRROR}/debian-security|g" \
+      /etc/apt/sources.list.d/debian.sources \
+ && apt-get -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
+      -o Acquire::Retries=3 update \
+ && apt-get -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
+      -o Acquire::Retries=3 install --no-install-recommends -y \
       ca-certificates \
       curl \
       fontconfig \
@@ -29,7 +34,7 @@ RUN apt-get update \
       texlive-latex-extra \
       texlive-lang-chinese \
       texlive-xetex \
- && curl --fail --location --retry 3 --retry-delay 2 \
+ && curl --fail --location --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 300 \
       --output /tmp/pandoc.deb \
       "https://github.com/jgm/pandoc/releases/download/${PANDOC_VERSION}/pandoc-${PANDOC_VERSION}-1-amd64.deb" \
  && dpkg -i /tmp/pandoc.deb \
