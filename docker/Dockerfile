@@ -1,5 +1,6 @@
 # Upstream CI tests Node 20.x and 22.x; use the newer supported LTS line.
-FROM node:22-bookworm
+# The institution's rootless Docker route cannot reach Docker Hub directly.
+FROM docker.m.daocloud.io/library/node:22-bookworm
 
 ARG DEBIAN_FRONTEND=noninteractive
 ARG PANDOC_VERSION=2.19.2

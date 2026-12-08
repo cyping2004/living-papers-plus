@@ -32,14 +32,11 @@ The initial system Docker socket was inaccessible to this user. On 2026-12-08
 UTC, Rootless Docker was initialized successfully instead; its user service is
 active and the Docker client/server both report version 29.10.1.
 
-Image verification remains pending. Two builds were attempted with the rootless
-context. Both reached the Dockerfile and then stopped while resolving Docker
-Hub metadata for `docker.io/library/node:22-bookworm`; they did not reach the
-image's dependency-installation or verification steps. The second attempt also
-removed the optional Dockerfile frontend directive, so it is not the cause.
-No tool versions are claimed as container-verified.
-
-Resolve rootless Docker access to the configured container registry (or provide
-the institution's registry mirror), then rerun the two commands above and
-replace this section with their literal output.
+Docker Hub's default route is unavailable from this rootless daemon. Direct
+pulls from both `docker.m.daocloud.io` and `dockerproxy.net` succeeded for
+Node 22 Bookworm (digest
+`sha256:452a97b71465cc1dfb61eddf8e5f3b6f156bab7de21f37d25d8a61eaccc24844`).
+The Dockerfile uses the former explicitly, avoiding a daemon-wide mirror
+configuration. The first full build is currently installing the TeX/R/Chromium
+packages; no tool versions are claimed as container-verified until it finishes.
 

@@ -51,14 +51,20 @@ Client and Server: Docker Engine 29.10.1
 docker compose -f docker/docker-compose.yml build
 # build definition loaded successfully
 # stopped at: load metadata for docker.io/library/node:22-bookworm
+
+docker pull docker.m.daocloud.io/library/node:22-bookworm
+Status: Downloaded newer image
+
+docker pull dockerproxy.net/library/node:22-bookworm
+image ID 452a97b71465, size 1.64GB
+
+docker compose -f docker/docker-compose.yml build
+# metadata from docker.m.daocloud.io loaded successfully
+# installing 195 packages (555 MB archives; TeX/R/Chromium)
 ```
 
 Remaining:
 
-- Blocked: rootless Docker cannot resolve the Docker Hub metadata for the Node
-  base image. The build was tried both with and without the optional remote
-  Dockerfile frontend, so the remaining issue is registry/network access.
 - Build the image and record actual tool versions from the verification
-  container once a registry connection or mirror is available.
-- Commit the completed Stage 1 environment definition.
+  container after the first package-installation build finishes.
 
