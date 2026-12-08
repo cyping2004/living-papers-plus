@@ -1,0 +1,45 @@
+# syntax=docker/dockerfile:1
+# Upstream CI tests Node 20.x and 22.x; use the newer supported LTS line.
+FROM node:22-bookworm
+
+ARG DEBIAN_FRONTEND=noninteractive
+ARG PANDOC_VERSION=2.19.2
+
+ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium \
+    PUPPETEER_SKIP_DOWNLOAD=true \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN apt-get update \
+ && apt-get install --no-install-recommends -y \
+      ca-certificates \
+      curl \
+      fontconfig \
+      fonts-noto-cjk \
+      python3 \
+      python3-pip \
+      python3-venv \
+      r-base \
+      r-cran-knitr \
+      chromium \
+      texlive-base \
+      texlive-bibtex-extra \
+      texlive-fonts-recommended \
+      texlive-latex-base \
+      texlive-latex-extra \
+      texlive-lang-chinese \
+      texlive-xetex \
+ && curl --fail --location --retry 3 --retry-delay 2 \
+      --output /tmp/pandoc.deb \
+      "https://github.com/jgm/pandoc/releases/download/${PANDOC_VERSION}/pandoc-${PANDOC_VERSION}-1-amd64.deb" \
+ && dpkg -i /tmp/pandoc.deb \
+ && rm /tmp/pandoc.deb \
+ && apt-get clean \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY docker/verify-environment.sh /usr/local/bin/verify-living-papers-environment
+RUN chmod +x /usr/local/bin/verify-living-papers-environment
+
+WORKDIR /workspace
+CMD ["bash", "-lc", "if [ -f edge/package.json ]; then npm --prefix edge start; else tail -f /dev/null; fi"]
+
