@@ -1,0 +1,45 @@
+openapi: 3.1.0
+info:
+  title: Living Papers Plus Edge API
+  version: 1.0.0
+paths:
+  /health:
+    get:
+      responses: { '200': { description: Healthy } }
+  /papers:
+    get:
+      responses: { '200': { description: Available papers } }
+  /papers/{id}/manifest:
+    get:
+      parameters: [{ $ref: '#/components/parameters/PaperId' }]
+      responses: { '200': { description: Bundle manifest, content: { application/json: { schema: { $ref: 'manifest.schema.json' } } } }, '404': { description: Unknown paper } }
+  /papers/{id}/sections/{sid}:
+    get:
+      parameters:
+        - { $ref: '#/components/parameters/PaperId' }
+        - { name: sid, in: path, required: true, schema: { type: string } }
+        - { name: view, in: query, schema: { enum: [desktop, mobile, assistive, static], default: desktop } }
+      responses: { '200': { description: Rendered section }, '404': { description: Unknown paper or section } }
+  /papers/{id}/nodes/{nid}/render:
+    get:
+      parameters:
+        - { $ref: '#/components/parameters/PaperId' }
+        - { name: nid, in: path, required: true, schema: { type: string } }
+        - { name: format, in: query, required: true, schema: { enum: [png, svg] } }
+        - { name: params, in: query, schema: { type: string, description: JSON-encoded component parameters } }
+      responses: { '200': { description: Rendered image }, '404': { description: Unknown node } }
+  /sessions:
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: 'session.schema.json' } } } }
+      responses: { '201': { description: Session created, content: { application/json: { schema: { $ref: 'session.schema.json' } } } } }
+  /sessions/{sid}:
+    get:
+      parameters: [{ name: sid, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Session, content: { application/json: { schema: { $ref: 'session.schema.json' } } } }, '404': { description: Unknown session } }
+    patch:
+      parameters: [{ name: sid, in: path, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: 'session.schema.json' } } } }
+      responses: { '200': { description: Updated session, content: { application/json: { schema: { $ref: 'session.schema.json' } } } } }
+components:
+  parameters:
+    PaperId: { name: id, in: path, required: true, schema: { type: string } }

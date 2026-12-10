@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://living-papers-plus.local/schema/log.schema.json",
+  "title": "Edge request log",
+  "type": "object",
+  "required": ["schemaVersion", "timestamp", "request", "view", "cacheHit", "fallback", "durationMs"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" }, "timestamp": { "type": "string", "format": "date-time" },
+    "request": { "type": "string" }, "view": { "enum": ["desktop", "mobile", "assistive", "static"] }, "cacheHit": { "type": "boolean" },
+    "fallback": { "enum": ["none", "interactive", "static", "source"] }, "durationMs": { "type": "number", "minimum": 0 }, "error": { "type": "string" }
+  }, "additionalProperties": false
+}

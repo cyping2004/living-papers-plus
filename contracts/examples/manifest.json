@@ -1,0 +1,5 @@
+{
+  "schemaVersion": "1.0.0", "paperId": "demo", "version": "0.1.0", "sourceHash": "0000000000000000000000000000000000000000000000000000000000000000", "builtAt": "2026-12-10T00:00:00Z", "upstreamCommit": "2d3fb6a3c583234a1e99bbfeeada139b8041b0aa",
+  "nodes": [{ "id": "fig:curve", "type": "figure", "contentHash": "0000000000000000000000000000000000000000000000000000000000000000", "parent": "sec:intro", "label": "Figure 1", "outputs": { "html": { "anchorId": "fig-curve" }, "pdf": { "page": 1, "label": "Figure 1" }, "ast": { "path": "/article/children/1" }, "static": ["static/curve-n8.png"] } }],
+  "artifacts": { "html": { "path": "index.html", "hash": "0000000000000000000000000000000000000000000000000000000000000000" }, "pdf": { "path": "demo-static.pdf", "hash": "0000000000000000000000000000000000000000000000000000000000000000" }, "ast": { "path": "demo.ast.json", "hash": "0000000000000000000000000000000000000000000000000000000000000000" }, "api": { "path": "demo.mjs", "hash": "0000000000000000000000000000000000000000000000000000000000000000" } }
+}

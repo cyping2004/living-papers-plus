@@ -1,0 +1,8 @@
+{
+  "name": "living-papers-plus",
+  "private": true,
+  "workspaces": ["contracts", "lp-ext", "edge", "reader", "governance"],
+  "scripts": {
+    "generate:types": "npm --workspace @living-papers-plus/contracts run generate:types"
+  }
+}

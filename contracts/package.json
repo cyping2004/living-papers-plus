@@ -1,0 +1,11 @@
+{
+  "name": "@living-papers-plus/contracts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate:types": "json2ts -i schema -o generated"
+  },
+  "devDependencies": {
+    "json-schema-to-typescript": "^15.0.4"
+  }
+}

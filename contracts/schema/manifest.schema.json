@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://living-papers-plus.local/schema/manifest.schema.json",
+  "title": "Content bundle manifest",
+  "type": "object",
+  "required": ["schemaVersion", "paperId", "version", "sourceHash", "builtAt", "upstreamCommit", "nodes", "artifacts"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "paperId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "version": { "type": "string", "minLength": 1 },
+    "sourceHash": { "$ref": "#/$defs/hash" },
+    "builtAt": { "type": "string", "format": "date-time" },
+    "upstreamCommit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } },
+    "artifacts": { "$ref": "#/$defs/artifacts" }
+  },
+  "$defs": {
+    "hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "node": {
+      "type": "object",
+      "required": ["id", "type", "contentHash", "outputs"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "description": "Author label (for example fig:overview) when available; otherwise type + structural path + content-hash prefix." },
+        "type": { "enum": ["section", "figure", "table", "equation", "citation", "component", "paragraph"] },
+        "contentHash": { "$ref": "#/$defs/hash" },
+        "parent": { "type": "string" },
+        "label": { "type": "string" },
+        "outputs": {
+          "type": "object",
+          "properties": {
+            "html": { "type": "object", "properties": { "anchorId": { "type": "string" } } },
+            "pdf": { "type": "object", "properties": { "page": { "type": "integer", "minimum": 1 }, "label": { "type": "string" } } },
+            "ast": { "type": "object", "properties": { "path": { "type": "string" } } },
+            "static": { "type": "array", "items": { "type": "string" } }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "artifact": { "type": "object", "required": ["path", "hash"], "properties": { "path": { "type": "string" }, "hash": { "$ref": "#/$defs/hash" } }, "additionalProperties": false },
+    "artifacts": { "type": "object", "required": ["html", "pdf", "ast", "api"], "properties": { "html": { "$ref": "#/$defs/artifact" }, "pdf": { "$ref": "#/$defs/artifact" }, "ast": { "$ref": "#/$defs/artifact" }, "api": { "$ref": "#/$defs/artifact" } }, "additionalProperties": false }
+  },
+  "additionalProperties": false
+}

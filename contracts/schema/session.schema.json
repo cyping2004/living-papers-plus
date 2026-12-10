@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://living-papers-plus.local/schema/session.schema.json",
+  "title": "Reader session",
+  "type": "object",
+  "required": ["schemaVersion", "sessionId", "paperId", "paperVersion", "position", "variables", "annotations", "updatedAt", "device"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "sessionId": { "type": "string" }, "paperId": { "type": "string" }, "paperVersion": { "type": "string" },
+    "position": { "type": "object", "required": ["nodeId", "offset"], "properties": { "nodeId": { "type": "string" }, "offset": { "type": "integer", "minimum": 0 } }, "additionalProperties": false },
+    "variables": { "type": "object", "additionalProperties": {} },
+    "annotations": { "type": "array", "items": { "type": "object", "required": ["nodeId", "text"], "properties": { "nodeId": { "type": "string" }, "text": { "type": "string" } }, "additionalProperties": false } },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "device": { "type": "string" }
+  }, "additionalProperties": false
+}

@@ -113,3 +113,25 @@ Remaining for Stage 2:
   full offline-reader measurements are deferred to Stage 6, when the reader
   and edge service exist.
 
+## Stage 3 — contracts
+
+Status: complete (2026-12-10 UTC).
+
+- Added `contracts/schema/manifest.schema.json`, `session.schema.json`, and
+  `log.schema.json`, all at schema version 1.0.0.
+- Added `contracts/edge.openapi.yaml` for paper, node render, session, and
+  health endpoints; added a manifest example and contract changelog.
+- Added the `@living-papers-plus/contracts` workspace and generated TypeScript
+  declarations under `contracts/generated/` from the JSON Schema sources.
+
+Actual commands and results:
+
+```text
+npm install
+added 16 packages; audited 18 packages; 0 vulnerabilities
+
+npm run generate:types
+json2ts -i schema -o generated
+generated manifest.schema.d.ts, session.schema.d.ts, log.schema.d.ts
+```
+
