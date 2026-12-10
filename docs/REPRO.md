@@ -26,6 +26,16 @@ docker compose -f docker/docker-compose.yml run --rm app \
   /usr/local/bin/verify-living-papers-environment
 ```
 
+## Upstream reproduction (stage 2, in progress)
+
+The upstream submodule is pinned at
+`2d3fb6a3c583234a1e99bbfeeada139b8041b0aa`. Installation and the runtime
+build succeeded in the container. The upstream test suite had one failure: the
+compiler citation test timed out after 10 seconds while its DOI/Semantic
+Scholar lookup was in flight. Four of six official examples compiled; the two
+failures are documented in `bench/baseline/results.md` and stem from external
+Semantic Scholar access and Rootless Docker's Chromium namespace restriction.
+
 ### Actual verification result
 
 The initial system Docker socket was inaccessible to this user. On 2026-12-08

@@ -80,3 +80,30 @@ Remaining:
 - No Stage 1 blockers. Stage 2 begins by adding the upstream repository as a
   Git submodule; `upstream/` remains unmodified thereafter.
 
+## Stage 2 — upstream reproduction
+
+Status: in progress.
+
+- Added `upstream/` as a submodule at
+  `2d3fb6a3c583234a1e99bbfeeada139b8041b0aa`; no upstream files were edited.
+- In the container, `npm install` completed (930 packages) and `npm run build`
+  completed. `npm run test` produced 64 passing tests and one citation test
+  timeout. The citation transform performs DOI and Semantic Scholar network
+  lookups without a request timeout.
+- Compiled all six official examples from temporary copies. Barnes–Hut, Old
+  Faithful, Pyodide, and (after adding its declared R packages) Knitr passed.
+  Fast KDE failed on a Semantic Scholar `ECONNRESET`; Reactive failed because
+  Chromium cannot create its sandbox namespace under this Rootless Docker host.
+- Added `papers/demo/demo.md` and `refs.bib`, covering local citation,
+  `@doi`, cross-reference, equation, reactive binding, knitr, and output-only
+  syntax. Its HTML/AST compilation reached the same DOI/Semantic Scholar
+  `ECONNRESET` before output generation.
+- Detailed results: `bench/baseline/results.md`.
+
+Remaining for Stage 2:
+
+- Record a full reproducible baseline timing/browser-metric script.
+- Produce demo evidence for DOI/PDF/static conversion once the later semantic
+  cache/fallback layer is implemented; currently blocked by the verified
+  upstream network and Rootless Chromium limitations.
+

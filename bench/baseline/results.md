@@ -1,0 +1,19 @@
+# Stage 2 upstream baseline
+
+Upstream commit: `2d3fb6a3c583234a1e99bbfeeada139b8041b0aa`.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| `npm install` | passed | 930 packages installed; 62 audit vulnerabilities reported by npm |
+| `npm run build` | passed | Lerna built `@living-papers/runtime` |
+| `npm run test` | 64 passed, 1 failed | citation compiler test exceeded its 10 s timeout while resolving a DOI remotely |
+| Barnes–Hut | passed | 3 s; 2 output files |
+| Old Faithful | passed | 8 s; 2 output files |
+| Pyodide | passed | 3 s; 3 output files |
+| Knitr | passed after image dependencies added | 4 s; 7 output files |
+| Fast KDE | failed | Semantic Scholar/DOI request `ECONNRESET`; 9 partial files |
+| Reactive | failed | Rootless Docker Chromium namespace sandbox restriction |
+
+All example builds were performed from temporary container copies. The
+`upstream/` submodule was not modified.
+

@@ -25,8 +25,10 @@ RUN sed -i "s|http://deb.debian.org/debian|${DEBIAN_MIRROR}/debian|g; s|http://d
       python3-pip \
       python3-venv \
       r-base \
+      r-cran-ggplot2 \
       r-cran-knitr \
       chromium \
+      chromium-sandbox \
       texlive-base \
       texlive-bibtex-extra \
       texlive-fonts-recommended \
@@ -39,6 +41,15 @@ RUN sed -i "s|http://deb.debian.org/debian|${DEBIAN_MIRROR}/debian|g; s|http://d
       "https://github.com/jgm/pandoc/releases/download/${PANDOC_VERSION}/pandoc-${PANDOC_VERSION}-1-amd64.deb" \
  && dpkg -i /tmp/pandoc.deb \
  && rm /tmp/pandoc.deb \
+ && apt-get clean \
+ && rm -rf /var/lib/apt/lists/*
+
+# Kept separate so additions needed by individual upstream R examples do not
+# invalidate the much larger Chromium/TeX base layer.
+RUN apt-get update \
+ && apt-get install --no-install-recommends -y \
+      r-cran-jsonlite \
+      r-cran-svglite \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/*
 
