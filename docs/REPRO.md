@@ -18,6 +18,11 @@ The image additionally provides:
 - Chromium plus the browser path expected by Puppeteer;
 - Python 3, `pip`, and `venv`.
 
+The Compose `app` service sets `seccomp=unconfined` only to let Chromium create
+its namespace sandbox under this host's Rootless Docker configuration. It is
+appropriate only for trusted local compilation inputs; do not use this service
+for untrusted code or as an internet-exposed workload.
+
 Build and validate it from the repository root:
 
 ```bash
@@ -35,6 +40,12 @@ compiler citation test timed out after 10 seconds while its DOI/Semantic
 Scholar lookup was in flight. Four of six official examples compiled; the two
 failures are documented in `bench/baseline/results.md` and stem from external
 Semantic Scholar access and Rootless Docker's Chromium namespace restriction.
+
+The latter restriction is resolved for trusted local compilation via the
+Compose seccomp setting. DOI data can be seeded in the upstream-compatible file
+cache by `node bench/baseline/seed-demo-citation-cache.mjs papers/demo/.cache`.
+The demo then emits HTML, AST, and API artifacts but still exposes an upstream
+PDF static-conversion error (`Node has 0 width`) for its Observable figure.
 
 ### Actual verification result
 

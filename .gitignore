@@ -1,6 +1,7 @@
 # Generated content and local configuration
 bundles/
 node_modules/
+.cache/
 .env
 .DS_Store
 

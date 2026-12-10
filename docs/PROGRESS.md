@@ -99,6 +99,12 @@ Status: in progress.
   syntax. Its HTML/AST compilation reached the same DOI/Semantic Scholar
   `ECONNRESET` before output generation.
 - Detailed results: `bench/baseline/results.md`.
+- Verified two targeted remediations without modifying upstream: DOI/Semantic
+  Scholar data can be supplied through the upstream file-cache format, and
+  Chromium starts under Rootless Docker with the user-approved,
+  trusted-local-only `seccomp=unconfined` service setting. Demo HTML, AST, API
+  module, and knitr PNG output then generated. Its PDF still fails on the
+  upstream converter's reproducible `Node has 0 width` error.
 
 Remaining for Stage 2:
 

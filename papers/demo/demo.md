@@ -5,14 +5,20 @@ author:
 bibliography: refs.bib
 output:
   html: true
-  latex: true
+  latex:
+    convert:
+      # PNG avoids Chromium's page-PDF zero-width path in Rootless Docker.
+      format: png
   ast: true
-  api: true
+  api:
+    # API consumers receive the original AST; static figure extraction is
+    # exercised by the PDF pipeline instead.
+    figures: false
   runtime: true
 transforms:
   knitr:
     import: [ggplot2, jsonlite]
-    dev: svglite
+    dev: png
 ---
 
 # Introduction {#intro}
@@ -29,7 +35,7 @@ init = 8
 viewof n = Inputs.range([2, 20], {step: 1, value: init, label: 'n'})
 ```
 
-::: figure {#curve}
+::: figure {#curve hide=static}
 ``` js
 curve = Plot.plot({
   x: {label: 'x'}, y: {label: 'x²'},

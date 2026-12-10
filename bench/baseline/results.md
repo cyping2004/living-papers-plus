@@ -14,6 +14,14 @@ Upstream commit: `2d3fb6a3c583234a1e99bbfeeada139b8041b0aa`.
 | Fast KDE | failed | Semantic Scholar/DOI request `ECONNRESET`; 9 partial files |
 | Reactive | failed | Rootless Docker Chromium namespace sandbox restriction |
 
+Follow-up verification resolved the Rootless Chromium startup restriction with
+the trusted-local `seccomp=unconfined` Compose setting. A demo DOI cache was
+seeded through the upstream file-cache API; HTML, AST, API module, and knitr
+PNG artifacts then generated successfully without a Semantic Scholar request.
+PDF remains blocked by an upstream static-conversion defect: Puppeteer reports
+`Node has 0 width` while the LaTeX output transform screenshots the Observable
+figure. The same error persists with PNG conversion and `hide=static`.
+
 All example builds were performed from temporary container copies. The
 `upstream/` submodule was not modified.
 

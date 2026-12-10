@@ -9,6 +9,10 @@ services:
     environment:
       PUPPETEER_EXECUTABLE_PATH: /usr/bin/chromium
       PUPPETEER_SKIP_DOWNLOAD: "true"
+    # Required for Chromium's namespace sandbox in this Rootless Docker host.
+    # Use only for trusted local compilation workloads.
+    security_opt:
+      - seccomp=unconfined
     # Stage 1 has no edge service yet. The image stays alive for inspection;
     # later stages replace this with the single Node edge process.
     command: ["bash", "-lc", "if [ -f edge/package.json ]; then npm --prefix edge start; else tail -f /dev/null; fi"]
