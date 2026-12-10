@@ -47,6 +47,11 @@ cache by `node bench/baseline/seed-demo-citation-cache.mjs papers/demo/.cache`.
 The demo then emits HTML, AST, and API artifacts but still exposes an upstream
 PDF static-conversion error (`Node has 0 width`) for its Observable figure.
 
+The external wrapper `node lp-ext/scripts/build-static-pdf.mjs` resolves this
+without changing upstream: it replaces only the PDF-edition dynamic figure
+with an R-generated PNG. On 2026-12-10 UTC it generated
+`bundles/demo/static-pdf/demo-static.pdf` successfully in 3.22 seconds.
+
 ### Actual verification result
 
 The initial system Docker socket was inaccessible to this user. On 2026-12-08

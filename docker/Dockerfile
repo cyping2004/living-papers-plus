@@ -48,6 +48,7 @@ RUN sed -i "s|http://deb.debian.org/debian|${DEBIAN_MIRROR}/debian|g; s|http://d
 # invalidate the much larger Chromium/TeX base layer.
 RUN apt-get update \
  && apt-get install --no-install-recommends -y \
+      lmodern \
       r-cran-jsonlite \
       r-cran-svglite \
  && apt-get clean \

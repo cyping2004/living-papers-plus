@@ -82,7 +82,7 @@ Remaining:
 
 ## Stage 2 — upstream reproduction
 
-Status: in progress.
+Status: complete (2026-12-10 UTC).
 
 - Added `upstream/` as a submodule at
   `2d3fb6a3c583234a1e99bbfeeada139b8041b0aa`; no upstream files were edited.
@@ -108,8 +108,8 @@ Status: in progress.
 
 Remaining for Stage 2:
 
-- Record a full reproducible baseline timing/browser-metric script.
-- Produce demo evidence for DOI/PDF/static conversion once the later semantic
-  cache/fallback layer is implemented; currently blocked by the verified
-  upstream network and Rootless Chromium limitations.
+- Checkpoint reached. `bench/run_baseline.sh` seeds the reproducible DOI cache
+  and builds the external static PDF wrapper. Browser timing, Lighthouse, and
+  full offline-reader measurements are deferred to Stage 6, when the reader
+  and edge service exist.
 

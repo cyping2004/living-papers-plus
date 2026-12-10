@@ -22,6 +22,11 @@ PDF remains blocked by an upstream static-conversion defect: Puppeteer reports
 `Node has 0 width` while the LaTeX output transform screenshots the Observable
 figure. The same error persists with PNG conversion and `hide=static`.
 
+The external `lp-ext` wrapper subsequently replaced that figure with a
+parameter-matched R-generated PNG and produced `demo-static.pdf` successfully
+in 3.22 seconds. It leaves upstream unchanged and retains the source demo's
+interactive HTML version.
+
 All example builds were performed from temporary container copies. The
 `upstream/` submodule was not modified.
 
