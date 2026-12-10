@@ -1,0 +1,1 @@
+{ "name": "@living-papers-plus/edge", "private": true, "type": "module", "scripts": { "start": "node src/server.mjs" } }

@@ -135,3 +135,56 @@ json2ts -i schema -o generated
 generated manifest.schema.d.ts, session.schema.d.ts, log.schema.d.ts
 ```
 
+## Stage 4 — four-layer implementation
+
+Status: first minimal end-to-end checkpoint complete (2026-12-10 UTC). Waiting
+for approval before deepening the four layers.
+
+- Content layer: added `@living-papers-plus/lp-ext`'s `bundle` script. It
+  creates the demo HTML, AST, API module, runtime module, external static PDF,
+  and a versioned `manifest.json` in `bundles/demo/0.1.0/`. Its temporary
+  interactive source disables the upstream static screenshot hint; the
+  unmodified source paper and `upstream/` remain untouched. The PDF is produced
+  by the existing external static replacement wrapper, which avoids the
+  reproducible zero-width Observable screenshot failure.
+- Governance layer: added `@living-papers-plus/governance`'s JSON CLI check.
+  It checks every manifest node has a generated HTML anchor and AST evidence,
+  and that all artifact hashes have the contract's SHA-256 format.
+- Runtime layer: added the single-process Node edge server. It serves
+  `/health`, `GET /papers/demo/manifest`, and the desktop section route from
+  the read-only content bundle. Compose exposes it on port 3000.
+- Reader layer: added the minimal reader shell, which embeds the Edge desktop
+  section view. `reader/tests/smoke.mjs` starts Edge and uses Playwright with
+  the image's Chromium to confirm that iframe loads the demo section.
+
+Actual commands and results:
+
+```text
+docker compose -f docker/docker-compose.yml run --rm --user node app \
+  npm --workspace @living-papers-plus/lp-ext run bundle -- \
+  papers/demo/demo.md bundles/demo/0.1.0
+Created html, ast, api, runtime, and demo-static.pdf outputs
+Created content bundle /workspace/bundles/demo/0.1.0
+
+docker compose -f docker/docker-compose.yml run --rm app \
+  npm --workspace @living-papers-plus/governance run check -- bundles/demo/0.1.0
+{"paperId":"demo","version":"0.1.0","checkedNodes":4,"passed":true,"failures":[]}
+
+docker compose -f docker/docker-compose.yml run --rm --user node app \
+  npm --workspace @living-papers-plus/reader run test:smoke
+edge listening on 3000
+reader smoke test passed
+```
+
+Security boundary: Chromium-related compilation and the Playwright smoke test
+run as the container's unprivileged `node` user. The Compose service retains
+the user-approved `seccomp=unconfined` setting solely because Rootless Docker
+otherwise blocks Chromium's namespace sandbox. It is for trusted local paper
+inputs only, not an Internet-facing sandbox for untrusted submissions.
+
+Remaining for Stage 4:
+
+- Stop at this mandated checkpoint. The next work is the P0 expansion:
+  stable-ID derivation from AST instead of the demo mapping, PDF consistency
+  checks, cache/fallback/session behavior, and mobile/PWA reader support.
+

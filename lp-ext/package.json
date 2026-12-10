@@ -1,0 +1,4 @@
+{
+  "name": "@living-papers-plus/lp-ext", "private": true, "type": "module",
+  "scripts": { "bundle": "node scripts/bundle.mjs" }
+}

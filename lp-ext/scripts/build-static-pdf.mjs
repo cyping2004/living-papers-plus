@@ -1,12 +1,15 @@
 import { execFileSync } from 'node:child_process';
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const [sourceArg = 'papers/demo/demo.md', outputArg = 'bundles/demo/static-pdf'] = process.argv.slice(2);
-const source = path.resolve(sourceArg);
-const output = path.resolve(outputArg);
+const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const projectPath = value => path.isAbsolute(value) ? value : path.join(projectRoot, value);
+const source = projectPath(sourceArg);
+const output = projectPath(outputArg);
 const staging = path.join(output, '.lp-ext-static-source');
-const lpub = process.env.LPUB || path.resolve('upstream/node_modules/.bin/lpub');
+const lpub = process.env.LPUB || path.join(projectRoot, 'upstream/node_modules/.bin/lpub');
 
 await mkdir(staging, { recursive: true });
 await cp(path.join(path.dirname(source), 'refs.bib'), path.join(staging, 'refs.bib'));

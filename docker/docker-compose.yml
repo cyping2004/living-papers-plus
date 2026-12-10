@@ -9,6 +9,8 @@ services:
     environment:
       PUPPETEER_EXECUTABLE_PATH: /usr/bin/chromium
       PUPPETEER_SKIP_DOWNLOAD: "true"
+    ports:
+      - "3000:3000"
     # Required for Chromium's namespace sandbox in this Rootless Docker host.
     # Use only for trusted local compilation workloads.
     security_opt:

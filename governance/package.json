@@ -1,0 +1,1 @@
+{ "name": "@living-papers-plus/governance", "private": true, "type": "module", "scripts": { "check": "node src/check.mjs" } }

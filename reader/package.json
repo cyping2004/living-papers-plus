@@ -1,0 +1,7 @@
+{
+  "name": "@living-papers-plus/reader",
+  "private": true,
+  "type": "module",
+  "scripts": { "test:smoke": "node tests/smoke.mjs" },
+  "devDependencies": { "playwright": "^1.58.2" }
+}
