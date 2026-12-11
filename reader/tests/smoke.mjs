@@ -20,9 +20,16 @@ try {
   await access('/usr/bin/chromium');
   const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true });
   const page = await browser.newPage();
-  await page.goto(`file://${path.join(root, 'reader/index.html')}`);
+  await page.goto('http://127.0.0.1:3000/');
+  await page.waitForFunction(() => [...document.querySelectorAll('iframe')].some(item => item.src.includes('/papers/demo/sections/sec:intro')));
   const frame = page.frames().find(item => item.url().includes('/papers/demo/sections/sec:intro'));
   if (!frame || !frame.url().includes('/papers/demo/sections/sec:intro')) throw new Error('reader did not load the demo section');
+  const first = await fetch('http://127.0.0.1:3000/papers/demo/sections/sec:intro?view=mobile');
+  const second = await fetch('http://127.0.0.1:3000/papers/demo/sections/sec:intro?view=mobile');
+  if (first.headers.get('x-lp-cache') !== 'MISS' || second.headers.get('x-lp-cache') !== 'HIT') throw new Error('edge cache did not report MISS then HIT');
+  const created = await (await fetch('http://127.0.0.1:3000/sessions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ paperId: 'demo', paperVersion: '0.1.0', position: { nodeId: 'sec:intro', offset: 0 }, variables: {}, annotations: [], device: 'smoke' }) })).json();
+  const restored = await (await fetch(`http://127.0.0.1:3000/sessions/${created.sessionId}`)).json();
+  if (restored.sessionId !== created.sessionId) throw new Error('session was not restored');
   await browser.close();
   console.log('reader smoke test passed');
 } finally {

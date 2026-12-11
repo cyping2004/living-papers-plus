@@ -1,1 +1,9 @@
-<!doctype html><meta charset="utf-8"><title>Living Papers Plus Reader</title><main><h1>Living Papers Plus</h1><iframe title="Demo paper" src="http://localhost:3000/papers/demo/sections/sec:intro?view=desktop" style="width:100%;height:85vh;border:0"></iframe></main>
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173f5f">
+<title>Living Papers Plus Reader</title>
+<style>body{font:16px/1.4 system-ui;margin:0;color:#17202a}header{padding:1rem;display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;background:#eef6fb}h1{font-size:1.2rem;margin:0}nav{display:flex;gap:.4rem;flex-wrap:wrap}button{padding:.4rem .6rem}iframe{width:100%;height:calc(100vh - 5rem);border:0}#status{font-size:.85rem}@media(max-width:600px){header{position:sticky;top:0}iframe{height:calc(100vh - 8rem)}}</style>
+<header><h1>Living Papers Plus</h1><nav aria-label="Reading view"><button data-view="desktop">Desktop</button><button data-view="mobile">Mobile</button><button data-view="assistive">Assistive</button><button data-view="static">Static</button></nav><span id="status" aria-live="polite"></span></header>
+<iframe id="paper" title="Demo paper"></iframe>
+<script type="module" src="/reader/app.js"></script>

@@ -137,8 +137,8 @@ generated manifest.schema.d.ts, session.schema.d.ts, log.schema.d.ts
 
 ## Stage 4 — four-layer implementation
 
-Status: first minimal end-to-end checkpoint complete (2026-12-10 UTC). Waiting
-for approval before deepening the four layers.
+Status: in progress. The first minimal end-to-end checkpoint completed on
+2026-12-10 UTC; P0 foundation work continued on 2026-12-11 UTC.
 
 - Content layer: added `@living-papers-plus/lp-ext`'s `bundle` script. It
   creates the demo HTML, AST, API module, runtime module, external static PDF,
@@ -184,7 +184,50 @@ inputs only, not an Internet-facing sandbox for untrusted submissions.
 
 Remaining for Stage 4:
 
-- Stop at this mandated checkpoint. The next work is the P0 expansion:
-  stable-ID derivation from AST instead of the demo mapping, PDF consistency
-  checks, cache/fallback/session behavior, and mobile/PWA reader support.
+- Continue the remaining P0 work: durable SQLite sessions and cross-device
+  handoff, parameter-aware rendering, and a fuller offline static bundle.
+
+### P0 foundation update (2026-12-11 UTC)
+
+- Replaced the demo-specific node list with an AST walk. Author labels produce
+  IDs such as `sec:intro`, `fig:curve`, and `eqn:curve`; unlabeled nodes use
+  type + AST structural path + a content-hash prefix. The manifest stores the
+  full component hash and only associates a static image with the figure whose
+  AST actually contains that image.
+- Extended governance to hash-check each emitted artifact, resolve and hash
+  each AST path, and extract PDF text with `pdftotext` to check section/figure/
+  equation labels. Added `poppler-utils` to the image in a small follow-on
+  layer so the existing TeX/Chromium/Pandoc layer remains cached.
+- Expanded Edge into the single Node runtime process: it now hosts Reader
+  assets, versioned content assets, all four requested view modes, an in-memory
+  bounded LRU render cache, static-PDF fallback, request logs at `/metrics`,
+  static-image node rendering, and validated in-memory `POST/GET/PATCH`
+  session endpoints. Sessions are deliberately documented as volatile until
+  the later SQLite P0 step.
+- Replaced the Reader shell with same-origin desktop/mobile/assistive/static
+  controls and a Service Worker that caches the reader shell plus static view.
+  The Playwright smoke test now verifies Reader loading, cache MISS then HIT,
+  and session creation/restoration.
+
+Actual commands and results:
+
+```text
+docker compose -f docker/docker-compose.yml build
+# First attempt: GitHub Pandoc download interrupted (curl exit 18).
+# Retried after moving poppler-utils to the follow-on layer: success.
+
+docker compose -f docker/docker-compose.yml run --rm --user node app \
+  npm --workspace @living-papers-plus/lp-ext run bundle -- \
+  papers/demo/demo.md bundles/demo/0.1.0
+Created html, ast, api, runtime, and demo-static.pdf outputs
+
+docker compose -f docker/docker-compose.yml run --rm app \
+  npm --workspace @living-papers-plus/governance run check -- bundles/demo/0.1.0
+{"paperId":"demo","version":"0.1.0","checkedNodes":5,"passed":true,"failures":[]}
+
+docker compose -f docker/docker-compose.yml run --rm --user node app \
+  npm --workspace @living-papers-plus/reader run test:smoke
+edge listening on 3000
+reader smoke test passed
+```
 

@@ -49,6 +49,7 @@ RUN sed -i "s|http://deb.debian.org/debian|${DEBIAN_MIRROR}/debian|g; s|http://d
 RUN apt-get update \
  && apt-get install --no-install-recommends -y \
       lmodern \
+      poppler-utils \
       r-cran-jsonlite \
       r-cran-svglite \
  && apt-get clean \

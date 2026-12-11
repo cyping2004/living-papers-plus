@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { access, cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -31,16 +31,43 @@ execFileSync(process.execPath, [path.join(projectRoot, 'lp-ext/scripts/build-sta
 const htmlPath = path.join(output, 'index.html');
 const astPath = path.join(output, 'demo.ast.json');
 const apiPath = path.join(output, 'demo.mjs');
+const ast = JSON.parse(await readFile(astPath, 'utf8'));
+const textOf = value => value?.type === 'textnode' ? value.value : (value?.children || []).map(textOf).join('');
+const prop = (value, key) => value?.properties?.[key]?.value;
+const imageSources = value => [
+  ...(value?.type === 'component' && value.name === 'image' && typeof prop(value, 'src') === 'string' ? [prop(value, 'src')] : []),
+  ...(value?.children || []).flatMap(imageSources)
+];
+const stableNodes = [];
+const walk = (value, location = '/article') => (value?.children || []).forEach((child, index) => {
+  const childLocation = `${location}/children/${index}`;
+  if (child?.type !== 'component') return;
+  const type = /^h[1-6]$/.test(child.name) ? 'section' : child.name === 'figure' ? 'figure' : child.name === 'equation' ? 'equation' : null;
+  if (type) {
+    const contentHash = sha(JSON.stringify(child));
+    const authoredId = prop(child, 'id');
+    const prefix = type === 'section' ? 'sec' : type === 'figure' ? 'fig' : 'eqn';
+    const id = authoredId ? `${prefix}:${authoredId}` : `${type}:${childLocation}:${contentHash.slice(0, 12)}`;
+    const ordinal = stableNodes.filter(node => node.type === type).length + 1;
+    const label = type === 'section' ? textOf(child).trim() : `${type === 'figure' ? 'Figure' : 'Equation'} ${ordinal}`;
+    stableNodes.push({ id, type, label, contentHash, outputs: { html: { anchorId: id }, pdf: { label }, ast: { path: childLocation }, static: type === 'figure' ? imageSources(child) : [] } });
+  }
+  walk(child, childLocation);
+});
+walk(ast.article);
 let html = await readFile(htmlPath, 'utf8');
-const anchors = ['sec:intro', 'fig:curve', 'eqn:curve', 'sec:r-analysis'];
-const anchorMarkup = anchors.map(id => `<span id="${id}" data-lp-id="${id}" hidden></span>`).join('');
+const anchorMarkup = stableNodes.map(({ id }) => `<span id="${id}" data-lp-id="${id}" hidden></span>`).join('');
 html = html.includes('</body>')
   ? html.replace('</body>', `${anchorMarkup}\n</body>`)
   : html.replace('</html>', `${anchorMarkup}\n</html>`);
 await writeFile(htmlPath, html);
 const artifact = async file => ({ path: path.basename(file), hash: sha(await readFile(file)) });
 const sourceHash = sha(await readFile(source));
-const node = (id, type, label, astPath) => ({ id, type, label, contentHash: sha(id), outputs: { html: { anchorId: id }, ast: { path: astPath }, static: type === 'figure' ? ['knitr/r2-1.png'] : [] } });
-const manifest = { schemaVersion: '1.0.0', paperId: 'demo', version: '0.1.0', sourceHash, builtAt: new Date().toISOString(), upstreamCommit: process.env.UPSTREAM_COMMIT || '2d3fb6a3c583234a1e99bbfeeada139b8041b0aa', nodes: [node('sec:intro','section','Introduction','/article/children/0'), node('fig:curve','figure','Figure 1','/article/children/1'), node('eqn:curve','equation','Equation 1','/article/children/2'), node('sec:r-analysis','section','R analysis','/article/children/3')], artifacts: { html: await artifact(htmlPath), pdf: await artifact(path.join(output, 'demo-static.pdf')), ast: await artifact(astPath), api: await artifact(apiPath) } };
+for (const node of stableNodes.filter(node => node.type === 'figure')) {
+  node.outputs.static = (await Promise.all(node.outputs.static.map(async file => {
+    try { await access(path.join(output, file)); return file; } catch { return null; }
+  }))).filter(Boolean);
+}
+const manifest = { schemaVersion: '1.0.0', paperId: 'demo', version: '0.1.0', sourceHash, builtAt: new Date().toISOString(), upstreamCommit: process.env.UPSTREAM_COMMIT || '2d3fb6a3c583234a1e99bbfeeada139b8041b0aa', nodes: stableNodes, artifacts: { html: await artifact(htmlPath), pdf: await artifact(path.join(output, 'demo-static.pdf')), ast: await artifact(astPath), api: await artifact(apiPath) } };
 await writeFile(path.join(output, 'manifest.json'), JSON.stringify(manifest, null, 2));
 console.log(`Created content bundle ${output}`);
