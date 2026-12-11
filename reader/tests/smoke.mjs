@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const edge = spawn(process.execPath, ['edge/src/server.mjs'], { cwd: root, stdio: 'inherit' });
+const edge = spawn(process.execPath, ['edge/src/server.mjs'], { cwd: root, stdio: 'inherit', env: { ...process.env, SESSION_DB: '/tmp/lp-reader-smoke/sessions.sqlite' } });
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 try {

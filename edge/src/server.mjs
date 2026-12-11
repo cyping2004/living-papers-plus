@@ -1,14 +1,20 @@
 import { randomUUID } from 'node:crypto';
+import { mkdirSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DatabaseSync } from 'node:sqlite';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const root = path.resolve(process.env.BUNDLE_ROOT || path.join(projectRoot, 'bundles'));
 const readerRoot = path.join(projectRoot, 'reader');
-const port = Number(process.env.PORT || 3000), cache = new Map(), sessions = new Map(), logs = [];
+const port = Number(process.env.PORT || 3000), cache = new Map(), logs = [];
 const maxCacheEntries = Number(process.env.EDGE_CACHE_ENTRIES || 64);
+const sessionFile = process.env.SESSION_DB || '/tmp/living-papers-plus/sessions.sqlite';
+mkdirSync(path.dirname(sessionFile), { recursive: true });
+const db = new DatabaseSync(sessionFile);
+db.exec('CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, payload TEXT NOT NULL, updated_at TEXT NOT NULL)');
 const mime = file => ({ '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.pdf': 'application/pdf', '.png': 'image/png', '.svg': 'image/svg+xml' }[path.extname(file)] || 'application/octet-stream');
 const send = (res, status, type, body, headers = {}) => { res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store', ...headers }); res.end(body); };
 const json = (res, status, value) => send(res, status, 'application/json; charset=utf-8', JSON.stringify(value));
@@ -17,6 +23,9 @@ const safeFile = async (base, parts) => { const file = path.resolve(base, ...par
 const bundleDir = id => safeFile(root, [id, '0.1.0']);
 const manifest = async id => JSON.parse(await readFile(path.join(await bundleDir(id), 'manifest.json'), 'utf8'));
 const put = (key, value) => { cache.delete(key); cache.set(key, value); if (cache.size > maxCacheEntries) cache.delete(cache.keys().next().value); return value; };
+const sessionCount = () => db.prepare('SELECT COUNT(*) AS count FROM sessions').get().count;
+const getSession = id => { const row = db.prepare('SELECT payload FROM sessions WHERE id = ?').get(id); return row ? JSON.parse(row.payload) : null; };
+const saveSession = session => db.prepare('INSERT OR REPLACE INTO sessions (id, payload, updated_at) VALUES (?, ?, ?)').run(session.sessionId, JSON.stringify(session), session.updatedAt);
 const validSession = value => value && typeof value.paperId === 'string' && typeof value.paperVersion === 'string' && value.position && typeof value.position.nodeId === 'string' && Number.isInteger(value.position.offset) && value.position.offset >= 0 && value.variables && typeof value.variables === 'object' && Array.isArray(value.annotations) && typeof value.device === 'string';
 const body = request => new Promise((resolve, reject) => { let raw = ''; request.on('data', part => { raw += part; if (raw.length > 1e6) reject(new Error('too large')); }); request.on('end', () => { try { resolve(raw ? JSON.parse(raw) : {}); } catch { reject(new Error('invalid JSON')); } }); request.on('error', reject); });
 const render = (id, source, view, node) => {
@@ -31,14 +40,14 @@ const log = value => { logs.push({ schemaVersion: '1.0.0', timestamp: new Date()
 createServer(async (req, res) => {
   const start = performance.now(), url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   try {
-    if (url.pathname === '/health') return json(res, 200, { ok: true, cacheEntries: cache.size, sessions: sessions.size });
-    if (url.pathname === '/metrics') return json(res, 200, { cacheEntries: cache.size, sessions: sessions.size, logs });
+    if (url.pathname === '/health') return json(res, 200, { ok: true, cacheEntries: cache.size, sessions: sessionCount() });
+    if (url.pathname === '/metrics') return json(res, 200, { cacheEntries: cache.size, sessions: sessionCount(), logs });
     if (url.pathname === '/' || url.pathname === '/reader/') return send(res, 200, 'text/html; charset=utf-8', await readFile(path.join(readerRoot, 'index.html')));
     if (url.pathname === '/reader/app.js' || url.pathname === '/reader/service-worker.js') return send(res, 200, 'text/javascript; charset=utf-8', await readFile(path.join(readerRoot, path.basename(url.pathname))));
     if (url.pathname === '/papers') { const item = await manifest('demo'); return json(res, 200, [{ paperId: item.paperId, version: item.version, title: 'Living Papers Plus Demo' }]); }
-    if (url.pathname === '/sessions' && req.method === 'POST') { const value = await body(req); if (!validSession(value)) return json(res, 400, { error: 'invalid session payload' }); const session = { ...value, schemaVersion: '1.0.0', sessionId: value.sessionId || randomUUID(), updatedAt: new Date().toISOString() }; sessions.set(session.sessionId, session); return json(res, 201, session); }
+    if (url.pathname === '/sessions' && req.method === 'POST') { const value = await body(req); if (!validSession(value)) return json(res, 400, { error: 'invalid session payload' }); const session = { ...value, schemaVersion: '1.0.0', sessionId: value.sessionId || randomUUID(), updatedAt: new Date().toISOString() }; saveSession(session); return json(res, 201, session); }
     const session = url.pathname.match(/^\/sessions\/([^/]+)$/);
-    if (session) { const prior = sessions.get(decodeURIComponent(session[1])); if (!prior) return json(res, 404, { error: 'unknown session' }); if (req.method === 'GET') return json(res, 200, prior); if (req.method === 'PATCH') { const next = { ...prior, ...await body(req), sessionId: prior.sessionId, schemaVersion: '1.0.0', updatedAt: new Date().toISOString() }; if (!validSession(next)) return json(res, 400, { error: 'invalid session payload' }); sessions.set(next.sessionId, next); return json(res, 200, next); } }
+    if (session) { const prior = getSession(decodeURIComponent(session[1])); if (!prior) return json(res, 404, { error: 'unknown session' }); if (req.method === 'GET') return json(res, 200, prior); if (req.method === 'PATCH') { const next = { ...prior, ...await body(req), sessionId: prior.sessionId, schemaVersion: '1.0.0', updatedAt: new Date().toISOString() }; if (!validSession(next)) return json(res, 400, { error: 'invalid session payload' }); saveSession(next); return json(res, 200, next); } }
     const asset = url.pathname.match(/^\/papers\/([^/]+)\/assets\/(.+)$/);
     if (asset) { const id = safePart(decodeURIComponent(asset[1])); if (!id) return send(res, 404, 'text/plain', 'Not found'); const file = await safeFile(await bundleDir(id), decodeURIComponent(asset[2]).split('/')); return send(res, 200, mime(file), await readFile(file)); }
     const requestManifest = url.pathname.match(/^\/papers\/([^/]+)\/manifest$/);

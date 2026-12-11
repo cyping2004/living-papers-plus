@@ -201,9 +201,11 @@ Remaining for Stage 4:
 - Expanded Edge into the single Node runtime process: it now hosts Reader
   assets, versioned content assets, all four requested view modes, an in-memory
   bounded LRU render cache, static-PDF fallback, request logs at `/metrics`,
-  static-image node rendering, and validated in-memory `POST/GET/PATCH`
-  session endpoints. Sessions are deliberately documented as volatile until
-  the later SQLite P0 step.
+  static-image node rendering, and validated `POST/GET/PATCH` session
+  endpoints backed by Node 22's built-in `node:sqlite`. Compose stores those
+  sessions in the named `edge-data` volume at `/data/sessions.sqlite`; the
+  unprivileged browser smoke test explicitly uses an isolated `/tmp` database
+  due to Rootless Docker volume ownership on first mount.
 - Replaced the Reader shell with same-origin desktop/mobile/assistive/static
   controls and a Service Worker that caches the reader shell plus static view.
   The Playwright smoke test now verifies Reader loading, cache MISS then HIT,
@@ -230,4 +232,8 @@ docker compose -f docker/docker-compose.yml run --rm --user node app \
 edge listening on 3000
 reader smoke test passed
 ```
+
+The Node SQLite module emits an experimental-feature warning on Node 22.23.5;
+the dependency-free implementation is covered by the smoke test but should be
+revisited if its API changes in a future Node release.
 
