@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
+import QRCode from 'qrcode';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const root = path.resolve(process.env.BUNDLE_ROOT || path.join(projectRoot, 'bundles'));
@@ -36,6 +37,7 @@ const render = (id, source, view, node) => {
   return source.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<head([^>]*)>/i, `<head$1>${base}${style}`).replace('<article', `<article aria-label="${node.label}"`);
 };
 const log = value => { logs.push({ schemaVersion: '1.0.0', timestamp: new Date().toISOString(), ...value }); if (logs.length > 200) logs.shift(); };
+const handoffPage = (id, target) => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Continue reading</title><main><h1>Continue reading</h1><p>Open this link or scan the QR code on the next device.</p><p><a href="${target}">${target}</a></p>${id}</main>`;
 
 createServer(async (req, res) => {
   const start = performance.now(), url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -48,6 +50,8 @@ createServer(async (req, res) => {
     if (url.pathname === '/sessions' && req.method === 'POST') { const value = await body(req); if (!validSession(value)) return json(res, 400, { error: 'invalid session payload' }); const session = { ...value, schemaVersion: '1.0.0', sessionId: value.sessionId || randomUUID(), updatedAt: new Date().toISOString() }; saveSession(session); return json(res, 201, session); }
     const session = url.pathname.match(/^\/sessions\/([^/]+)$/);
     if (session) { const prior = getSession(decodeURIComponent(session[1])); if (!prior) return json(res, 404, { error: 'unknown session' }); if (req.method === 'GET') return json(res, 200, prior); if (req.method === 'PATCH') { const next = { ...prior, ...await body(req), sessionId: prior.sessionId, schemaVersion: '1.0.0', updatedAt: new Date().toISOString() }; if (!validSession(next)) return json(res, 400, { error: 'invalid session payload' }); saveSession(next); return json(res, 200, next); } }
+    const handoff = url.pathname.match(/^\/handoff\/([^/]+)$/);
+    if (handoff) { const id = decodeURIComponent(handoff[1]); if (!getSession(id)) return send(res, 404, 'text/plain', 'Unknown session'); const target = `/?session=${encodeURIComponent(id)}`; const qr = await QRCode.toString(`${url.origin}${target}`, { type: 'svg', margin: 1, width: 220 }); return send(res, 200, 'text/html; charset=utf-8', handoffPage(qr, target)); }
     const asset = url.pathname.match(/^\/papers\/([^/]+)\/assets\/(.+)$/);
     if (asset) { const id = safePart(decodeURIComponent(asset[1])); if (!id) return send(res, 404, 'text/plain', 'Not found'); const file = await safeFile(await bundleDir(id), decodeURIComponent(asset[2]).split('/')); return send(res, 200, mime(file), await readFile(file)); }
     const requestManifest = url.pathname.match(/^\/papers\/([^/]+)\/manifest$/);
@@ -55,7 +59,7 @@ createServer(async (req, res) => {
     const section = url.pathname.match(/^\/papers\/([^/]+)\/sections\/([^/]+)$/);
     if (section) { const id = safePart(decodeURIComponent(section[1])), nodeId = decodeURIComponent(section[2]), view = ['desktop', 'mobile', 'assistive', 'static'].includes(url.searchParams.get('view')) ? url.searchParams.get('view') : 'desktop'; if (!id) return send(res, 404, 'text/plain', 'Not found'); const data = await manifest(id), node = data.nodes.find(item => item.id === nodeId); if (!node) return send(res, 404, 'text/plain', 'Unknown section'); const key = `${id}:0.1.0:${nodeId}:${view}`, hit = cache.get(key), value = hit || put(key, render(id, await readFile(path.join(await bundleDir(id), data.artifacts.html.path), 'utf8'), view, node)); log({ request: url.pathname, view, cacheHit: Boolean(hit), fallback: view === 'static' ? 'static' : 'none', durationMs: Math.round(performance.now() - start) }); return send(res, 200, 'text/html; charset=utf-8', value, { 'x-lp-cache': hit ? 'HIT' : 'MISS', 'x-lp-fallback': view === 'static' ? 'static' : 'none' }); }
     const rendered = url.pathname.match(/^\/papers\/([^/]+)\/nodes\/([^/]+)\/render$/);
-    if (rendered) { const id = safePart(decodeURIComponent(rendered[1])), nodeId = decodeURIComponent(rendered[2]); if (!id) return send(res, 404, 'text/plain', 'Not found'); const node = (await manifest(id)).nodes.find(item => item.id === nodeId), snapshot = node?.outputs.static?.[0]; if (!snapshot) return send(res, 404, 'text/plain', 'No static render available'); const file = await safeFile(await bundleDir(id), snapshot.split('/')); return send(res, 200, mime(file), await readFile(file), { 'x-lp-fallback': 'static' }); }
+    if (rendered) { const id = safePart(decodeURIComponent(rendered[1])), nodeId = decodeURIComponent(rendered[2]), format = url.searchParams.get('format'); if (!id || !['png', 'svg'].includes(format)) return send(res, 400, 'text/plain', 'format must be png or svg'); let params; try { params = url.searchParams.get('params') ? JSON.parse(url.searchParams.get('params')) : {}; } catch { return send(res, 400, 'text/plain', 'params must be JSON'); } const node = (await manifest(id)).nodes.find(item => item.id === nodeId), snapshot = node?.outputs.static?.[0], key = `render:${id}:${nodeId}:${format}:${JSON.stringify(params)}`, hit = cache.get(key); if (hit) return send(res, 200, hit.type, hit.body, { 'x-lp-cache': 'HIT', 'x-lp-fallback': 'static' }); if (!snapshot) return send(res, 404, 'text/plain', 'No static render available'); const file = await safeFile(await bundleDir(id), snapshot.split('/')); const value = put(key, { type: mime(file), body: await readFile(file) }); log({ request: url.pathname, view: 'static', cacheHit: false, fallback: 'static', durationMs: Math.round(performance.now() - start) }); return send(res, 200, value.type, value.body, { 'x-lp-cache': 'MISS', 'x-lp-fallback': 'static' }); }
     return send(res, 404, 'text/plain', 'Not found');
   } catch { return send(res, 404, 'text/plain', 'Not found'); }
 }).listen(port, () => console.log(`edge listening on ${port}`));

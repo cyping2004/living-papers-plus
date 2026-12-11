@@ -1,6 +1,11 @@
-const CACHE = 'living-papers-plus-v1';
-const START = ['/', '/reader/app.js', '/papers/demo/sections/sec:intro?view=static'];
-self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(START)).then(() => self.skipWaiting())));
+const CACHE = 'living-papers-plus-v2';
+const START = ['/', '/reader/app.js', '/papers/demo/manifest', '/papers/demo/sections/sec:intro?view=static'];
+const bundleUrls = async () => { const manifest = await (await fetch('/papers/demo/manifest')).json(); return [
+  ...Object.values(manifest.artifacts).map(item => `/papers/demo/assets/${item.path}`),
+  ...manifest.nodes.flatMap(node => node.outputs.static || []).map(item => `/papers/demo/assets/${item}`),
+  ...manifest.nodes.filter(node => node.type === 'section').map(node => `/papers/demo/sections/${encodeURIComponent(node.id)}?view=static`)
+]; };
+self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(async cache => { await cache.addAll(START); await cache.addAll(await bundleUrls()); }).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;

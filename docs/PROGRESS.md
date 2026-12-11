@@ -184,8 +184,9 @@ inputs only, not an Internet-facing sandbox for untrusted submissions.
 
 Remaining for Stage 4:
 
-- Continue the remaining P0 work: durable SQLite sessions and cross-device
-  handoff, parameter-aware rendering, and a fuller offline static bundle.
+- P0 mainline is complete. Remaining Stage 4 work is P1/P2: on-demand
+  interactive conversion rather than static-only snapshots, assistive alt-text
+  generation, Pyodide worker/preload behavior, and the governance dashboard.
 
 ### P0 foundation update (2026-12-11 UTC)
 
@@ -236,4 +237,30 @@ reader smoke test passed
 The Node SQLite module emits an experimental-feature warning on Node 22.23.5;
 the dependency-free implementation is covered by the smoke test but should be
 revisited if its API changes in a future Node release.
+
+### P0 completion update (2026-12-11 UTC)
+
+- Added `GET /handoff/{sid}`. It retrieves a persisted session and returns an
+  actual SVG QR code that encodes the same-origin Reader restore URL. The Reader
+  creates/restores a session, polls every five seconds, PATCHes view state, and
+  exposes a “Continue on device” control that opens the handoff page.
+- The node render endpoint now validates `format` and JSON `params`; its LRU
+  key includes content identity, format, and parameters. For currently bundled
+  static figures it returns the content-layer image and explicitly reports the
+  `static` fallback. Dynamic Playwright conversion remains P1.
+- Expanded the Service Worker install cache from one static section to the
+  manifest, every declared artifact, every declared static image, and each
+  section’s static view. This makes the current bundled paper available for
+  offline fallback after its first successful install.
+- Updated the Edge OpenAPI contract and contract changelog in the same change.
+
+Actual additional verification:
+
+```text
+docker compose -f docker/docker-compose.yml run --rm --user node app \
+  npm --workspace @living-papers-plus/reader run test:smoke
+reader smoke test passed
+# Includes QR SVG handoff, persisted session restore, and static-render
+# parameter cache MISS then HIT assertions.
+```
 

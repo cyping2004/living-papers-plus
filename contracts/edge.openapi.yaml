@@ -40,6 +40,10 @@ paths:
       parameters: [{ name: sid, in: path, required: true, schema: { type: string } }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: 'session.schema.json' } } } }
       responses: { '200': { description: Updated session, content: { application/json: { schema: { $ref: 'session.schema.json' } } } } }
+  /handoff/{sid}:
+    get:
+      parameters: [{ name: sid, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: QR-code handoff page }, '404': { description: Unknown session } }
 components:
   parameters:
     PaperId: { name: id, in: path, required: true, schema: { type: string } }

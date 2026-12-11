@@ -30,6 +30,15 @@ try {
   const created = await (await fetch('http://127.0.0.1:3000/sessions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ paperId: 'demo', paperVersion: '0.1.0', position: { nodeId: 'sec:intro', offset: 0 }, variables: {}, annotations: [], device: 'smoke' }) })).json();
   const restored = await (await fetch(`http://127.0.0.1:3000/sessions/${created.sessionId}`)).json();
   if (restored.sessionId !== created.sessionId) throw new Error('session was not restored');
+  const handoff = await (await fetch(`http://127.0.0.1:3000/handoff/${created.sessionId}`)).text();
+  if (!handoff.includes('<svg') || !handoff.includes(`/?session=${created.sessionId}`)) throw new Error('handoff QR page was not rendered');
+  const manifest = await (await fetch('http://127.0.0.1:3000/papers/demo/manifest')).json();
+  const staticNode = manifest.nodes.find(node => node.outputs.static?.length);
+  if (!staticNode) throw new Error('bundle has no static node for render fallback');
+  const params = encodeURIComponent(JSON.stringify({ viewport: 'mobile' }));
+  const image1 = await fetch(`http://127.0.0.1:3000/papers/demo/nodes/${encodeURIComponent(staticNode.id)}/render?format=png&params=${params}`);
+  const image2 = await fetch(`http://127.0.0.1:3000/papers/demo/nodes/${encodeURIComponent(staticNode.id)}/render?format=png&params=${params}`);
+  if (!image1.ok || image1.headers.get('x-lp-cache') !== 'MISS' || image2.headers.get('x-lp-cache') !== 'HIT') throw new Error('parameterized static render cache did not report MISS then HIT');
   await browser.close();
   console.log('reader smoke test passed');
 } finally {

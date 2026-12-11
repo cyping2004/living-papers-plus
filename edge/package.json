@@ -1,1 +1,7 @@
-{ "name": "@living-papers-plus/edge", "private": true, "type": "module", "scripts": { "start": "node src/server.mjs" } }
+{
+  "name": "@living-papers-plus/edge",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node src/server.mjs" },
+  "dependencies": { "qrcode": "^1.5.4" }
+}
