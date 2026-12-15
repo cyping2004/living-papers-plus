@@ -51,7 +51,8 @@ createServer(async (req, res) => {
     if (url.pathname === '/health') return json(res, 200, { ok: true, cacheEntries: cache.size, sessions: sessionCount() });
     if (url.pathname === '/metrics') return json(res, 200, { cacheEntries: cache.size, sessions: sessionCount(), logs });
     if (url.pathname === '/' || url.pathname === '/reader/') return send(res, 200, 'text/html; charset=utf-8', await readFile(path.join(readerRoot, 'index.html')));
-    if (url.pathname === '/reader/app.js' || url.pathname === '/reader/service-worker.js') return send(res, 200, 'text/javascript; charset=utf-8', await readFile(path.join(readerRoot, path.basename(url.pathname))));
+    if (url.pathname === '/reader/app.js' || url.pathname === '/reader/annotation-client.js') return send(res, 200, 'text/javascript; charset=utf-8', await readFile(path.join(readerRoot, path.basename(url.pathname))));
+    if (url.pathname === '/reader/service-worker.js') return send(res, 200, 'text/javascript; charset=utf-8', await readFile(path.join(readerRoot, 'service-worker.js'), 'utf8'), { 'service-worker-allowed': '/' });
     if (url.pathname === '/governance/' || url.pathname === '/governance') return send(res, 200, 'text/html; charset=utf-8', await readFile(path.join(governanceRoot, 'index.html')));
     if (url.pathname === '/governance/app.js') return send(res, 200, 'text/javascript; charset=utf-8', await readFile(path.join(governanceRoot, 'app.js')));
     if (url.pathname === '/governance/report') { const item = await manifest('demo'); return json(res, 200, { paperId: item.paperId, version: item.version, nodeCount: item.nodes.length, artifactCount: Object.keys(item.artifacts).length, builtAt: item.builtAt, checks: { manifestPresent: true, nodeAnchors: item.nodes.length } }); }

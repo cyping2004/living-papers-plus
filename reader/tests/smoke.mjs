@@ -20,9 +20,32 @@ try {
   }
   await access('/usr/bin/chromium');
   const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true });
-  const page = await browser.newPage();
+  const context = await browser.newContext();
+  const page = await context.newPage();
   await page.goto('http://127.0.0.1:3000/');
   await page.waitForFunction(() => [...document.querySelectorAll('iframe')].some(item => item.src.includes('/papers/demo/sections/sec:intro')));
+  await page.locator('#annotation-text').fill('来自浏览器的协作批注');
+  await page.locator('#annotation-add').click();
+  await page.locator('#annotation-list').getByText('来自浏览器的协作批注').waitFor();
+  const browserSessionId = await page.evaluate(() => localStorage.getItem('lp-session'));
+  if (!browserSessionId) throw new Error('reader did not create a browser session');
+  const secondPage = await context.newPage();
+  await secondPage.goto(`http://127.0.0.1:3000/?session=${encodeURIComponent(browserSessionId)}`);
+  await secondPage.locator('#annotation-list').getByText('来自浏览器的协作批注').waitFor();
+  const serviceWorkerReady = await page.evaluate(() => Promise.race([
+    navigator.serviceWorker.ready.then(() => true),
+    new Promise(resolve => setTimeout(() => resolve(false), 5000))
+  ]));
+  if (!serviceWorkerReady) throw new Error('service worker did not become ready within 5 seconds');
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 5000 });
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 5000 });
+  await context.setOffline(true);
+  const offlinePage = await context.newPage();
+  await offlinePage.goto('http://127.0.0.1:3000/', { waitUntil: 'domcontentloaded', timeout: 5000 });
+  if (!await offlinePage.locator('#paper').count()) throw new Error('offline Reader shell was not served from the service worker cache');
+  await context.setOffline(false);
+  await offlinePage.close();
+  await secondPage.close();
   const frame = page.frames().find(item => item.url().includes('/papers/demo/sections/sec:intro'));
   if (!frame || !frame.url().includes('/papers/demo/sections/sec:intro')) throw new Error('reader did not load the demo section');
   const first = await fetch('http://127.0.0.1:3000/papers/demo/sections/sec:intro?view=mobile');

@@ -11,6 +11,11 @@ const source = projectPath(sourceArg), output = projectPath(outputArg);
 const lpub = process.env.LPUB || path.join(projectRoot, 'upstream/node_modules/.bin/lpub');
 const sha = value => createHash('sha256').update(value).digest('hex');
 await mkdir(output, { recursive: true });
+// The demo has a known DOI enrichment request. Seed an equivalent, documented
+// cache entry before invoking upstream so normal external builds stay
+// reproducible even when Semantic Scholar is unavailable.
+const citationCache = path.join(output, '.citation-cache');
+execFileSync(process.execPath, [path.join(projectRoot, 'lp-ext/scripts/seed-demo-citation-cache.mjs'), citationCache], { stdio: 'inherit', cwd: projectRoot });
 // `hide=static` asks the upstream compiler to screenshot the Observable node,
 // which is its known zero-width failure. The interactive bundle must retain
 // that node, so generate a transient external source with the static-only
@@ -27,7 +32,7 @@ let interactiveMarkdown = (await readFile(source, 'utf8'))
 // unmodified and receives ordinary expanded Markdown.
 interactiveMarkdown = execFileSync('python3', [path.join(projectRoot, 'lp-ext/scripts/python-kernel.py')], { input: interactiveMarkdown, encoding: 'utf8', stdio: ['pipe', 'pipe', 'inherit'] });
 await writeFile(htmlSource, interactiveMarkdown);
-execFileSync(lpub, ['--no-latex', '--ast', '--outputDir', output, '--cacheDir', path.join(path.dirname(source), '.cache'), '--tempDir', path.join(output, '.temp'), htmlSource], { stdio: 'inherit' });
+execFileSync(lpub, ['--no-latex', '--ast', '--outputDir', output, '--cacheDir', citationCache, '--tempDir', path.join(output, '.temp'), htmlSource], { stdio: 'inherit' });
 // The upstream PDF converter cannot snapshot the demo's zero-width Observable
 // node. Build the static replacement through the external wrapper, never by
 // editing the upstream compiler or the source paper.

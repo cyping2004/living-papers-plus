@@ -291,9 +291,9 @@ reader smoke test passed
   `GET/POST /sessions/{sid}/annotations`. Updates merge as CRDT state rather
   than overwriting JSON, and test annotations are anchored to manifest node IDs
   `sec:intro` and `fig:curve`.
-- The browser Reader continues polling/PATCHing its session state; a full
-  browser-side Yjs editing widget is deferred, while the Edge API and durable
-  CRDT merge path are available for that UI.
+- The browser Reader continues polling/PATCHing its session state. A browser
+  Yjs editing widget is now supplied in the later follow-up update below;
+  the Edge API and durable CRDT merge path remain the shared data plane.
 
 实际命令与结果：
 
@@ -346,5 +346,13 @@ docker compose -f docker/docker-compose.yml exec -T app \
 200 {"ok":true,"cacheEntries":0,"sessions":0}
 ```
 
-未测量：Lighthouse、Pyodide 可交互耗时和由浏览器控制的离线刷新。服务在容器内健康时，agent 环境宿主侧代理对已发布端口返回 502；详细情况已记录在 `bench/results/results.md`。
+未测量：Lighthouse 和 Pyodide 可交互耗时。由浏览器控制的离线刷新已在后续 Reader 回归测试中覆盖。服务在容器内健康时，agent 环境宿主侧代理对已发布端口返回 502；详细情况已记录在 `bench/results/results.md`。
+
+## 后续推进（2026-12-15 UTC）
+
+状态：完成两项高价值补强。
+
+- Reader 已提供浏览器端 Yjs 协作批注：读者可将文字批注锚定到 `sec:intro`，客户端将 Yjs 状态提交到既有的持久化合并端点；第二个浏览器页通过同一会话 URL 可看到该批注。批注不会覆盖另一设备的 CRDT 更新。
+- 修复了 Service Worker 的作用域，使其可控制根阅读页 `/`，并在真实 Chromium 测试中验证首次联网缓存后可离线重新打开 Reader 外壳。
+- `lp-ext` 现在在每次正常演示构建前自动写入已记录的 DOI/Semantic Scholar 缓存条目；因此引用元数据的网络超时不再让该演示构建不稳定。该缓存仅适用于任务内演示 DOI，不伪装为通用网络数据。
 

@@ -1,5 +1,5 @@
-const CACHE = 'living-papers-plus-v2';
-const START = ['/', '/reader/app.js', '/papers/demo/manifest', '/papers/demo/sections/sec:intro?view=static'];
+const CACHE = 'living-papers-plus-v3';
+const START = ['/', '/reader/app.js', '/reader/annotation-client.js', '/papers/demo/manifest', '/papers/demo/sections/sec:intro?view=static'];
 const bundleUrls = async () => { const manifest = await (await fetch('/papers/demo/manifest')).json(); return [
   ...Object.values(manifest.artifacts).map(item => `/papers/demo/assets/${item.path}`),
   ...manifest.nodes.flatMap(node => node.outputs.static || []).map(item => `/papers/demo/assets/${item}`),

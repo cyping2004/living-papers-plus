@@ -15,8 +15,21 @@ const open = view => {
 };
 document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => open(button.dataset.view)));
 paper.addEventListener('load', () => { status.textContent = `${currentView} 视图已加载`; });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/reader/service-worker.js').catch(() => { status.textContent = '离线缓存不可用'; });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/reader/service-worker.js', { scope: '/' }).catch(() => { status.textContent = '离线缓存不可用'; });
 document.querySelector('#handoff').addEventListener('click', async () => { try { await save(); location.href = `/handoff/${encodeURIComponent(sessionId)}`; } catch { status.textContent = '无法创建接力链接'; } });
-if (sessionId) fetch(`/sessions/${encodeURIComponent(sessionId)}`).then(response => response.ok ? response.json() : null).then(saved => { if (saved?.variables?.view) open(saved.variables.view); }).catch(() => {});
 setInterval(() => save().catch(() => {}), 5000);
-open(currentView);
+const boot = async () => {
+  if (sessionId) {
+    const response = await fetch(`/sessions/${encodeURIComponent(sessionId)}`);
+    const saved = response.ok ? await response.json() : null;
+    if (saved?.variables?.view) currentView = saved.variables.view;
+  }
+  try { await save(); } catch { status.textContent = '会话同步不可用，正在使用本地缓存'; }
+  open(currentView);
+  const { createAnnotationClient } = await import('/reader/annotation-client.js');
+  createAnnotationClient({ sessionId, nodeId: () => section, elements: {
+    input: document.querySelector('#annotation-text'), add: document.querySelector('#annotation-add'),
+    list: document.querySelector('#annotation-list'), status: document.querySelector('#annotation-status')
+  } });
+};
+boot().catch(() => { status.textContent = '阅读器初始化失败'; });
