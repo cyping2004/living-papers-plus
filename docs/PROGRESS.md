@@ -340,3 +340,42 @@ reader smoke test passed
 # Two independent Yjs docs merged into the same persisted session annotation state.
 ```
 
+## Stage 6 — evaluation and demonstration
+
+Status: complete (2026-12-15 UTC), with unmeasured metrics explicitly noted.
+
+- Added `bench/run_improved.sh`, which rebuilds the full content bundle, runs
+  governance, runs the automated Reader demo, and records elapsed time and
+  artifact sizes in `bench/results/improved.json`.
+- Added `bench/results/results.md` with the current baseline/improved results
+  and scope caveats; added `docs/ARCHITECTURE.md` and `docs/DEMO.md`.
+- Added `reader`'s `test:demo` entry point, backed by the end-to-end smoke flow
+  that validates Reader/UI delivery, cache behavior, static fallbacks,
+  accessibility text, sessions, QR handoff, Yjs merge, and governance report.
+- Verified `docker compose up -d app` creates one Edge service and its in-
+  container `/health` and `/governance/report` endpoints return HTTP 200.
+
+Actual results:
+
+```text
+bash bench/run_baseline.sh
+baseline_static_pdf_elapsed_seconds=6
+
+bash bench/run_improved.sh
+bundleElapsedSeconds=9
+governanceElapsedSeconds=1
+readerDemoElapsedSeconds=3
+htmlBytes=2813
+pdfBytes=198621
+astBytes=6106
+
+docker compose -f docker/docker-compose.yml exec -T app \
+  node -e "fetch('http://127.0.0.1:3000/health') ..."
+200 {"ok":true,"cacheEntries":0,"sessions":0}
+```
+
+Not measured: Lighthouse, Pyodide interactive timing, and browser-controlled
+offline refresh. The agent environment's host-side proxy returned 502 for the
+published port while the service was healthy inside the container; this is
+documented in `bench/results/results.md`.
+
