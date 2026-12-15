@@ -37,13 +37,13 @@ const body = request => new Promise((resolve, reject) => { let raw = ''; request
 const render = (id, source, view, node) => {
   const base = `<base href="/papers/${encodeURIComponent(id)}/assets/">`;
   if (view === 'desktop') return source.replace(/<head([^>]*)>/i, `<head$1>${base}`);
-  if (view === 'static') return `<!doctype html><meta charset="utf-8"><main><h1>${node.label}</h1><p>Static fallback for this view.</p><p><a href="/papers/${encodeURIComponent(id)}/assets/demo-static.pdf">Open PDF snapshot</a></p></main>`;
+  if (view === 'static') return `<!doctype html><meta charset="utf-8"><main><h1>${node.label}</h1><p>此视图使用静态回退内容。</p><p><a href="/papers/${encodeURIComponent(id)}/assets/demo-static.pdf">打开 PDF 快照</a></p></main>`;
   const style = view === 'mobile' ? '<style>body{margin:0;font:18px/1.55 system-ui}article{padding:1rem;overflow-wrap:anywhere}img{max-width:100%;height:auto}</style>' : '<style>body{font:18px/1.6 system-ui}article{max-width:72ch;margin:auto;padding:1rem}a:focus{outline:3px solid #125}</style>';
-  const assistive = view === 'assistive' && node.outputs.assistive?.altText ? `<aside aria-label="Figure description"><strong>Figure description:</strong> ${node.outputs.assistive.altText}</aside>` : '';
+  const assistive = view === 'assistive' && node.outputs.assistive?.altText ? `<aside aria-label="图表说明"><strong>图表说明：</strong> ${node.outputs.assistive.altText}</aside>` : '';
   return source.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<head([^>]*)>/i, `<head$1>${base}${style}`).replace('<article', `<article aria-label="${node.label}"`).replace('</article>', `${assistive}</article>`);
 };
 const log = value => { logs.push({ schemaVersion: '1.0.0', timestamp: new Date().toISOString(), ...value }); if (logs.length > 200) logs.shift(); };
-const handoffPage = (id, target) => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Continue reading</title><main><h1>Continue reading</h1><p>Open this link or scan the QR code on the next device.</p><p><a href="${target}">${target}</a></p>${id}</main>`;
+const handoffPage = (id, target) => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>继续阅读</title><main><h1>继续阅读</h1><p>请在另一台设备打开此链接或扫描二维码。</p><p><a href="${target}">${target}</a></p>${id}</main>`;
 
 createServer(async (req, res) => {
   const start = performance.now(), url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);

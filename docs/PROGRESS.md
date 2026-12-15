@@ -1,19 +1,18 @@
-# Progress
+# 进度记录
 
-## Stage 1 — environment
+## 阶段 1 — 环境
 
-Status: complete (2026-12-08 UTC).
+状态：完成（2026-12-08 UTC）。
 
-Completed so far:
+已完成：
 
-- Created the `living-papers-plus` Git repository.
-- Queried upstream `uwdata/living-papers` at
+- 创建 `living-papers-plus` Git 仓库。
+- 查询上游 `uwdata/living-papers` 的
   `2d3fb6a3c583234a1e99bbfeeada139b8041b0aa`.
-- Read its CI workflow: Node 20.x/22.x and Pandoc 2.19.2.
-- Added the Docker image definition, Compose configuration, and a container
-  verification script.
+- 阅读其 CI workflow：Node 20.x/22.x 和 Pandoc 2.19.2。
+- 添加 Docker 镜像定义、Compose 配置与容器验证脚本。
 
-Actual commands and results:
+实际命令与结果：
 
 ```text
 git ls-remote https://github.com/uwdata/living-papers.git HEAD
@@ -75,56 +74,34 @@ chromium: 156.0.8078.129
 python: 3.11.2
 ```
 
-Remaining:
+遗留项：
 
-- No Stage 1 blockers. Stage 2 begins by adding the upstream repository as a
-  Git submodule; `upstream/` remains unmodified thereafter.
+- 阶段 1 无阻塞项。阶段 2 以添加上游仓库 Git submodule 开始；此后 `upstream/` 保持未修改。
 
-## Stage 2 — upstream reproduction
+## 阶段 2 — 上游复现
 
-Status: complete (2026-12-10 UTC).
+状态：完成（2026-12-10 UTC）。
 
-- Added `upstream/` as a submodule at
-  `2d3fb6a3c583234a1e99bbfeeada139b8041b0aa`; no upstream files were edited.
-- In the container, `npm install` completed (930 packages) and `npm run build`
-  completed. `npm run test` produced 64 passing tests and one citation test
-  timeout. The citation transform performs DOI and Semantic Scholar network
-  lookups without a request timeout.
-- Compiled all six official examples from temporary copies. Barnes–Hut, Old
-  Faithful, Pyodide, and (after adding its declared R packages) Knitr passed.
-  Fast KDE failed on a Semantic Scholar `ECONNRESET`; Reactive failed because
-  Chromium cannot create its sandbox namespace under this Rootless Docker host.
-- Added `papers/demo/demo.md` and `refs.bib`, covering local citation,
-  `@doi`, cross-reference, equation, reactive binding, knitr, and output-only
-  syntax. Its HTML/AST compilation reached the same DOI/Semantic Scholar
-  `ECONNRESET` before output generation.
-- Detailed results: `bench/baseline/results.md`.
-- Verified two targeted remediations without modifying upstream: DOI/Semantic
-  Scholar data can be supplied through the upstream file-cache format, and
-  Chromium starts under Rootless Docker with the user-approved,
-  trusted-local-only `seccomp=unconfined` service setting. Demo HTML, AST, API
-  module, and knitr PNG output then generated. Its PDF still fails on the
-  upstream converter's reproducible `Node has 0 width` error.
+- 以 `2d3fb6a3c583234a1e99bbfeeada139b8041b0aa` 添加 `upstream/` submodule；未编辑任何上游文件。
+- 容器内的 `npm install`（930 个包）和 `npm run build` 完成。`npm run test` 有 64 项通过、1 项 citation 测试超时。citation transform 发起 DOI 和 Semantic Scholar 网络查询时没有请求超时控制。
+- 从临时副本编译全部六个官方示例。Barnes–Hut、Old Faithful、Pyodide 和（补充声明的 R 包后）Knitr 通过。Fast KDE 因 Semantic Scholar `ECONNRESET` 失败；Reactive 因 Chromium 无法在该 Rootless Docker 主机创建 sandbox namespace 失败。
+- 添加覆盖本地引用、`@doi`、交叉引用、公式、响应式绑定、knitr 与仅输出语法的 `papers/demo/demo.md` 和 `refs.bib`。其 HTML/AST 编译在输出前遇到相同的 DOI/Semantic Scholar `ECONNRESET`。
+- 详细结果：`bench/baseline/results.md`。
+- 验证两项未修改上游的定向补救措施：可通过上游 file-cache 格式提供 DOI/Semantic Scholar 数据；经用户批准、只限受信任本地输入的 `seccomp=unconfined` 服务设置可让 Chromium 在 Rootless Docker 下启动。demo 的 HTML、AST、API module 和 knitr PNG 随后生成；其 PDF 仍因上游 converter 可复现的 `Node has 0 width` 错误失败。
 
-Remaining for Stage 2:
+阶段 2 遗留项：
 
-- Checkpoint reached. `bench/run_baseline.sh` seeds the reproducible DOI cache
-  and builds the external static PDF wrapper. Browser timing, Lighthouse, and
-  full offline-reader measurements are deferred to Stage 6, when the reader
-  and edge service exist.
+- 已达到检查点。`bench/run_baseline.sh` 预置可复现 DOI 缓存并构建外部静态 PDF wrapper。浏览器耗时、Lighthouse 和完整离线 Reader 测量延后至 Reader 与 edge 服务存在的阶段 6。
 
-## Stage 3 — contracts
+## 阶段 3 — 契约
 
-Status: complete (2026-12-10 UTC).
+状态：完成（2026-12-10 UTC）。
 
-- Added `contracts/schema/manifest.schema.json`, `session.schema.json`, and
-  `log.schema.json`, all at schema version 1.0.0.
-- Added `contracts/edge.openapi.yaml` for paper, node render, session, and
-  health endpoints; added a manifest example and contract changelog.
-- Added the `@living-papers-plus/contracts` workspace and generated TypeScript
-  declarations under `contracts/generated/` from the JSON Schema sources.
+- 添加 `contracts/schema/manifest.schema.json`、`session.schema.json` 和 `log.schema.json`，schema version 均为 1.0.0。
+- 添加用于论文、节点渲染、会话和健康端点的 `contracts/edge.openapi.yaml`，以及 manifest 示例和契约变更记录。
+- 添加 `@living-papers-plus/contracts` workspace，并从 JSON Schema 源生成 `contracts/generated/` 下的 TypeScript 声明。
 
-Actual commands and results:
+实际命令与结果：
 
 ```text
 npm install
@@ -135,10 +112,9 @@ json2ts -i schema -o generated
 generated manifest.schema.d.ts, session.schema.d.ts, log.schema.d.ts
 ```
 
-## Stage 4 — four-layer implementation
+## 阶段 4 — 四层实现
 
-Status: in progress. The first minimal end-to-end checkpoint completed on
-2026-12-10 UTC; P0 foundation work continued on 2026-12-11 UTC.
+状态：进行中。最小端到端检查点于 2026-12-10 UTC 完成；P0 基础工作于 2026-12-11 UTC 继续。
 
 - Content layer: added `@living-papers-plus/lp-ext`'s `bundle` script. It
   creates the demo HTML, AST, API module, runtime module, external static PDF,
@@ -157,7 +133,7 @@ Status: in progress. The first minimal end-to-end checkpoint completed on
   section view. `reader/tests/smoke.mjs` starts Edge and uses Playwright with
   the image's Chromium to confirm that iframe loads the demo section.
 
-Actual commands and results:
+实际命令与结果：
 
 ```text
 docker compose -f docker/docker-compose.yml run --rm --user node app \
@@ -176,19 +152,15 @@ edge listening on 3000
 reader smoke test passed
 ```
 
-Security boundary: Chromium-related compilation and the Playwright smoke test
-run as the container's unprivileged `node` user. The Compose service retains
-the user-approved `seccomp=unconfined` setting solely because Rootless Docker
-otherwise blocks Chromium's namespace sandbox. It is for trusted local paper
-inputs only, not an Internet-facing sandbox for untrusted submissions.
+安全边界：与 Chromium 有关的编译和 Playwright 冒烟测试均以容器内无特权 `node` 用户运行。Compose 服务保留经用户批准的 `seccomp=unconfined` 设置，仅因 Rootless Docker 否则会阻止 Chromium namespace sandbox。它只适用于受信任的本地论文输入，不是面向不可信提交的互联网 sandbox。
 
-Remaining for Stage 4:
+阶段 4 遗留项：
 
 - P0 mainline is complete. Remaining Stage 4 work is P1/P2: on-demand
   interactive conversion rather than static-only snapshots, assistive alt-text
   generation, Pyodide worker/preload behavior, and the governance dashboard.
 
-### P0 foundation update (2026-12-11 UTC)
+### P0 基础更新（2026-12-11 UTC）
 
 - Replaced the demo-specific node list with an AST walk. Author labels produce
   IDs such as `sec:intro`, `fig:curve`, and `eqn:curve`; unlabeled nodes use
@@ -238,7 +210,7 @@ The Node SQLite module emits an experimental-feature warning on Node 22.23.5;
 the dependency-free implementation is covered by the smoke test but should be
 revisited if its API changes in a future Node release.
 
-### P1/P2 update (2026-12-15 UTC)
+### P1/P2 更新（2026-12-15 UTC）
 
 - P1: The content bundle now derives a rules-based figure description from its
   caption and emits it as `outputs.assistive.altText`. The assistive Edge view
@@ -302,9 +274,9 @@ reader smoke test passed
 # parameter cache MISS then HIT assertions.
 ```
 
-## Stage 5 — selected highlights
+## 阶段 5 — 已选择亮点
 
-Status: first two user-selected highlights complete (2026-12-15 UTC).
+状态：用户选择的前两个亮点已完成（2026-12-15 UTC）。
 
 - Python compile-time execution: added an external `lp-ext` preprocessor that
   recognizes only explicit `python { exec=true }` fences, executes them in a
@@ -323,7 +295,7 @@ Status: first two user-selected highlights complete (2026-12-15 UTC).
   browser-side Yjs editing widget is deferred, while the Edge API and durable
   CRDT merge path are available for that UI.
 
-Actual commands and results:
+实际命令与结果：
 
 ```text
 docker compose -f docker/docker-compose.yml build
@@ -340,9 +312,9 @@ reader smoke test passed
 # Two independent Yjs docs merged into the same persisted session annotation state.
 ```
 
-## Stage 6 — evaluation and demonstration
+## 阶段 6 — 测评与演示
 
-Status: complete (2026-12-15 UTC), with unmeasured metrics explicitly noted.
+状态：完成（2026-12-15 UTC）；未测指标已明确标注。
 
 - Added `bench/run_improved.sh`, which rebuilds the full content bundle, runs
   governance, runs the automated Reader demo, and records elapsed time and
@@ -355,7 +327,7 @@ Status: complete (2026-12-15 UTC), with unmeasured metrics explicitly noted.
 - Verified `docker compose up -d app` creates one Edge service and its in-
   container `/health` and `/governance/report` endpoints return HTTP 200.
 
-Actual results:
+实际结果：
 
 ```text
 bash bench/run_baseline.sh
@@ -374,8 +346,5 @@ docker compose -f docker/docker-compose.yml exec -T app \
 200 {"ok":true,"cacheEntries":0,"sessions":0}
 ```
 
-Not measured: Lighthouse, Pyodide interactive timing, and browser-controlled
-offline refresh. The agent environment's host-side proxy returned 502 for the
-published port while the service was healthy inside the container; this is
-documented in `bench/results/results.md`.
+未测量：Lighthouse、Pyodide 可交互耗时和由浏览器控制的离线刷新。服务在容器内健康时，agent 环境宿主侧代理对已发布端口返回 502；详细情况已记录在 `bench/results/results.md`。
 

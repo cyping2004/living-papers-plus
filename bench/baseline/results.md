@@ -1,32 +1,22 @@
-# Stage 2 upstream baseline
+# 阶段 2 上游基线
 
-Upstream commit: `2d3fb6a3c583234a1e99bbfeeada139b8041b0aa`.
+上游 commit：`2d3fb6a3c583234a1e99bbfeeada139b8041b0aa`。
 
-| Check | Result | Evidence |
+| 检查项 | 结果 | 证据 |
 | --- | --- | --- |
-| `npm install` | passed | 930 packages installed; 62 audit vulnerabilities reported by npm |
-| `npm run build` | passed | Lerna built `@living-papers/runtime` |
-| `npm run test` | 64 passed, 1 failed | citation compiler test exceeded its 10 s timeout while resolving a DOI remotely |
-| Barnes–Hut | passed | 3 s; 2 output files |
-| Old Faithful | passed | 8 s; 2 output files |
-| Pyodide | passed | 3 s; 3 output files |
-| Knitr | passed after image dependencies added | 4 s; 7 output files |
-| Fast KDE | failed | Semantic Scholar/DOI request `ECONNRESET`; 9 partial files |
-| Reactive | failed | Rootless Docker Chromium namespace sandbox restriction |
+| `npm install` | 通过 | 安装 930 个包；npm 报告 62 个 audit 漏洞 |
+| `npm run build` | 通过 | Lerna 构建 `@living-papers/runtime` |
+| `npm run test` | 64 通过，1 失败 | 远程解析 DOI 时，citation compiler 测试超过 10 秒超时限制 |
+| Barnes–Hut | 通过 | 3 s；2 个输出文件 |
+| Old Faithful | 通过 | 8 s；2 个输出文件 |
+| Pyodide | 通过 | 3 s；3 个输出文件 |
+| Knitr | 添加镜像依赖后通过 | 4 s；7 个输出文件 |
+| Fast KDE | 失败 | Semantic Scholar/DOI 请求 `ECONNRESET`；9 个部分输出文件 |
+| Reactive | 失败 | Rootless Docker Chromium namespace sandbox 限制 |
 
-Follow-up verification resolved the Rootless Chromium startup restriction with
-the trusted-local `seccomp=unconfined` Compose setting. A demo DOI cache was
-seeded through the upstream file-cache API; HTML, AST, API module, and knitr
-PNG artifacts then generated successfully without a Semantic Scholar request.
-PDF remains blocked by an upstream static-conversion defect: Puppeteer reports
-`Node has 0 width` while the LaTeX output transform screenshots the Observable
-figure. The same error persists with PNG conversion and `hide=static`.
+后续验证通过仅面向受信任本地输入的 Compose `seccomp=unconfined` 设置，解决了 Rootless Chromium 启动限制。通过上游 file-cache API 预置 demo DOI 缓存后，HTML、AST、API module 和 knitr PNG 产物可在不请求 Semantic Scholar 的情况下成功生成。PDF 仍受上游静态转换缺陷阻塞：LaTeX 输出 transform 截取 Observable 图表时，Puppeteer 报告 `Node has 0 width`。PNG 转换和 `hide=static` 下同样存在该错误。
 
-The external `lp-ext` wrapper subsequently replaced that figure with a
-parameter-matched R-generated PNG and produced `demo-static.pdf` successfully
-in 3.22 seconds. It leaves upstream unchanged and retains the source demo's
-interactive HTML version.
+外部 `lp-ext` wrapper 随后用参数匹配的 R 生成 PNG 替代该图表，并在 3.22 秒内成功生成 `demo-static.pdf`。它不修改上游，并保留源 demo 的交互 HTML 版本。
 
-All example builds were performed from temporary container copies. The
-`upstream/` submodule was not modified.
+所有示例均从容器内临时副本构建。`upstream/` submodule 未被修改。
 

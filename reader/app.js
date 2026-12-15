@@ -11,12 +11,12 @@ const save = async () => {
 const open = view => {
   currentView = view; localStorage.setItem('lp-view', view);
   paper.src = `/papers/demo/sections/${section}?view=${encodeURIComponent(view)}`;
-  status.textContent = `${view} view`; save().catch(() => { status.textContent = 'Session sync unavailable'; });
+  status.textContent = `${view} 视图`; save().catch(() => { status.textContent = '会话同步不可用'; });
 };
 document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => open(button.dataset.view)));
-paper.addEventListener('load', () => { status.textContent = `${currentView} view loaded`; });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/reader/service-worker.js').catch(() => { status.textContent = 'Offline cache unavailable'; });
-document.querySelector('#handoff').addEventListener('click', async () => { try { await save(); location.href = `/handoff/${encodeURIComponent(sessionId)}`; } catch { status.textContent = 'Could not create handoff'; } });
+paper.addEventListener('load', () => { status.textContent = `${currentView} 视图已加载`; });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/reader/service-worker.js').catch(() => { status.textContent = '离线缓存不可用'; });
+document.querySelector('#handoff').addEventListener('click', async () => { try { await save(); location.href = `/handoff/${encodeURIComponent(sessionId)}`; } catch { status.textContent = '无法创建接力链接'; } });
 if (sessionId) fetch(`/sessions/${encodeURIComponent(sessionId)}`).then(response => response.ok ? response.json() : null).then(saved => { if (saved?.variables?.view) open(saved.variables.view); }).catch(() => {});
 setInterval(() => save().catch(() => {}), 5000);
 open(currentView);

@@ -1,20 +1,14 @@
-# Architecture
+# 架构说明
 
-Living Papers Plus leaves `upstream/` read-only. The upstream `lpub` compiler
-remains the author-time compiler; this repository adds the four runtime layers
-around its content bundle.
+Living Papers Plus 将 `upstream/` 保持为只读。上游 `lpub` 编译器仍负责作者端编译；本仓库围绕其内容包补充四层运行时架构。
 
-| Layer | Module | Responsibility |
+| 层 | 模块 | 职责 |
 | --- | --- | --- |
-| Content | `lp-ext/` | External Jupyter preprocessing, stable-ID manifest, static PDF and parameter snapshots. |
-| Runtime | `edge/` | Single Node process for bundles, views, asset delivery, LRU cache, SQLite sessions, Yjs updates, handoff and metrics. |
-| Terminal | `reader/` | Same-origin reader views, session sync, QR handoff entry, and Service Worker offline cache. |
-| Governance | `governance/` | HTML/AST/PDF/hash checker and an Edge-hosted metrics/report page. |
+| 内容层 | `lp-ext/` | 外部 Jupyter 预处理、稳定 ID manifest、静态 PDF 与参数快照。 |
+| 运行支撑层 | `edge/` | 单一 Node 进程，提供内容包、视图、资源分发、LRU 缓存、SQLite 会话、Yjs 更新、接力和指标。 |
+| 终端层 | `reader/` | 同源阅读视图、会话同步、二维码接力入口和 Service Worker 离线缓存。 |
+| 治理层 | `governance/` | HTML/AST/PDF/hash 检查器，以及由 Edge 托管的指标/报告页面。 |
 
-The boundaries are fixed by `contracts/`: the manifest is an immutable content
-bundle contract; session and log schemas describe runtime state; OpenAPI covers
-the Edge endpoints. Edge reads bundles but never changes their AST or source.
+模块边界由 `contracts/` 固定：manifest 是不可变的内容包契约；会话与日志 schema 描述运行状态；OpenAPI 覆盖 Edge 端点。Edge 只读取内容包，绝不修改其 AST 或源稿。
 
-`docker compose up` starts only the `app` service. Its `edge-data` named volume
-holds SQLite session/Yjs state. Chromium use is restricted to trusted local
-compilation under the documented Rootless Docker `seccomp=unconfined` setting.
+`docker compose up` 只启动 `app` 服务。命名卷 `edge-data` 保存 SQLite 会话和 Yjs 状态。Chromium 仅在已记录的 Rootless Docker `seccomp=unconfined` 设置下处理受信任的本地编译输入。
