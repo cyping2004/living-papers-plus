@@ -51,6 +51,13 @@ y = x^2
 
 # R analysis {#r-analysis}
 
+The following value is executed during compilation by the external Jupyter
+kernel preprocessor:
+
+``` python { exec=true }
+sum(i * i for i in range(6))
+```
+
 ``` r { hide=true }
 m <- lm(hwy ~ displ, data = mpg)
 ```

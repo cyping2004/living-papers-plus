@@ -6,6 +6,7 @@
 - Added optional rule-generated figure `outputs.assistive.altText` to the
   manifest contract.
 - Added `GET /governance/report` and `GET /metrics` to the Edge API contract.
+- Added Yjs annotation synchronization at `GET/POST /sessions/{sid}/annotations`.
 
 ## 1.0.0 — 2026-12-10
 

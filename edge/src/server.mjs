@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import QRCode from 'qrcode';
+import * as Y from 'yjs';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const root = path.resolve(process.env.BUNDLE_ROOT || path.join(projectRoot, 'bundles'));
@@ -17,6 +18,7 @@ const sessionFile = process.env.SESSION_DB || '/tmp/living-papers-plus/sessions.
 mkdirSync(path.dirname(sessionFile), { recursive: true });
 const db = new DatabaseSync(sessionFile);
 db.exec('CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, payload TEXT NOT NULL, updated_at TEXT NOT NULL)');
+db.exec('CREATE TABLE IF NOT EXISTS annotation_docs (session_id TEXT PRIMARY KEY, update_blob BLOB NOT NULL, updated_at TEXT NOT NULL)');
 const mime = file => ({ '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.pdf': 'application/pdf', '.png': 'image/png', '.svg': 'image/svg+xml' }[path.extname(file)] || 'application/octet-stream');
 const send = (res, status, type, body, headers = {}) => { res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store', ...headers }); res.end(body); };
 const json = (res, status, value) => send(res, status, 'application/json; charset=utf-8', JSON.stringify(value));
@@ -28,6 +30,8 @@ const put = (key, value) => { cache.delete(key); cache.set(key, value); if (cach
 const sessionCount = () => db.prepare('SELECT COUNT(*) AS count FROM sessions').get().count;
 const getSession = id => { const row = db.prepare('SELECT payload FROM sessions WHERE id = ?').get(id); return row ? JSON.parse(row.payload) : null; };
 const saveSession = session => db.prepare('INSERT OR REPLACE INTO sessions (id, payload, updated_at) VALUES (?, ?, ?)').run(session.sessionId, JSON.stringify(session), session.updatedAt);
+const annotationState = id => db.prepare('SELECT update_blob FROM annotation_docs WHERE session_id = ?').get(id)?.update_blob;
+const saveAnnotations = (id, update) => db.prepare('INSERT OR REPLACE INTO annotation_docs (session_id, update_blob, updated_at) VALUES (?, ?, ?)').run(id, Buffer.from(update), new Date().toISOString());
 const validSession = value => value && typeof value.paperId === 'string' && typeof value.paperVersion === 'string' && value.position && typeof value.position.nodeId === 'string' && Number.isInteger(value.position.offset) && value.position.offset >= 0 && value.variables && typeof value.variables === 'object' && Array.isArray(value.annotations) && typeof value.device === 'string';
 const body = request => new Promise((resolve, reject) => { let raw = ''; request.on('data', part => { raw += part; if (raw.length > 1e6) reject(new Error('too large')); }); request.on('end', () => { try { resolve(raw ? JSON.parse(raw) : {}); } catch { reject(new Error('invalid JSON')); } }); request.on('error', reject); });
 const render = (id, source, view, node) => {
@@ -57,6 +61,18 @@ createServer(async (req, res) => {
     if (session) { const prior = getSession(decodeURIComponent(session[1])); if (!prior) return json(res, 404, { error: 'unknown session' }); if (req.method === 'GET') return json(res, 200, prior); if (req.method === 'PATCH') { const next = { ...prior, ...await body(req), sessionId: prior.sessionId, schemaVersion: '1.0.0', updatedAt: new Date().toISOString() }; if (!validSession(next)) return json(res, 400, { error: 'invalid session payload' }); saveSession(next); return json(res, 200, next); } }
     const handoff = url.pathname.match(/^\/handoff\/([^/]+)$/);
     if (handoff) { const id = decodeURIComponent(handoff[1]); if (!getSession(id)) return send(res, 404, 'text/plain', 'Unknown session'); const target = `/?session=${encodeURIComponent(id)}`; const qr = await QRCode.toString(`${url.origin}${target}`, { type: 'svg', margin: 1, width: 220 }); return send(res, 200, 'text/html; charset=utf-8', handoffPage(qr, target)); }
+    const annotations = url.pathname.match(/^\/sessions\/([^/]+)\/annotations$/);
+    if (annotations) {
+      const id = decodeURIComponent(annotations[1]); if (!getSession(id)) return json(res, 404, { error: 'unknown session' });
+      const stored = annotationState(id) || Buffer.alloc(0);
+      if (req.method === 'GET') return json(res, 200, { update: Buffer.from(stored).toString('base64') });
+      if (req.method === 'POST') {
+        const payload = await body(req); if (typeof payload.update !== 'string') return json(res, 400, { error: 'update must be base64' });
+        const doc = new Y.Doc(); if (stored.length) Y.applyUpdate(doc, new Uint8Array(stored));
+        try { Y.applyUpdate(doc, new Uint8Array(Buffer.from(payload.update, 'base64'))); } catch { return json(res, 400, { error: 'invalid Yjs update' }); }
+        const merged = Y.encodeStateAsUpdate(doc); saveAnnotations(id, merged); return json(res, 200, { update: Buffer.from(merged).toString('base64') });
+      }
+    }
     const asset = url.pathname.match(/^\/papers\/([^/]+)\/assets\/(.+)$/);
     if (asset) { const id = safePart(decodeURIComponent(asset[1])); if (!id) return send(res, 404, 'text/plain', 'Not found'); const file = await safeFile(await bundleDir(id), decodeURIComponent(asset[2]).split('/')); return send(res, 200, mime(file), await readFile(file)); }
     const requestManifest = url.pathname.match(/^\/papers\/([^/]+)\/manifest$/);

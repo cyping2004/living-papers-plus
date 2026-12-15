@@ -19,9 +19,13 @@ const htmlSourceDir = path.join(output, '.lp-ext-html-source');
 await mkdir(htmlSourceDir, { recursive: true });
 await cp(path.join(path.dirname(source), 'refs.bib'), path.join(htmlSourceDir, 'refs.bib'));
 const htmlSource = path.join(htmlSourceDir, 'demo.md');
-const interactiveMarkdown = (await readFile(source, 'utf8'))
+let interactiveMarkdown = (await readFile(source, 'utf8'))
   .replace(/  latex:\n    convert:\n      #[^\n]*\n      format: png\n/, '  latex: false\n')
   .replaceAll(' hide=static', '');
+// Execute explicit Python cells out-of-process through Jupyter before lpub
+// parses the source. This is an external content-layer transform; upstream is
+// unmodified and receives ordinary expanded Markdown.
+interactiveMarkdown = execFileSync('python3', [path.join(projectRoot, 'lp-ext/scripts/python-kernel.py')], { input: interactiveMarkdown, encoding: 'utf8', stdio: ['pipe', 'pipe', 'inherit'] });
 await writeFile(htmlSource, interactiveMarkdown);
 execFileSync(lpub, ['--no-latex', '--ast', '--outputDir', output, '--cacheDir', path.join(path.dirname(source), '.cache'), '--tempDir', path.join(output, '.temp'), htmlSource], { stdio: 'inherit' });
 // The upstream PDF converter cannot snapshot the demo's zero-width Observable

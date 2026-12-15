@@ -44,6 +44,13 @@ paths:
     get:
       parameters: [{ name: sid, in: path, required: true, schema: { type: string } }]
       responses: { '200': { description: QR-code handoff page }, '404': { description: Unknown session } }
+  /sessions/{sid}/annotations:
+    get:
+      parameters: [{ name: sid, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Base64 Yjs state update }, '404': { description: Unknown session } }
+    post:
+      parameters: [{ name: sid, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Merged Base64 Yjs state update }, '400': { description: Invalid update } }
   /governance/report:
     get:
       responses: { '200': { description: Current bundle governance summary } }

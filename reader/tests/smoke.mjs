@@ -3,6 +3,7 @@ import { access } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import * as Y from 'yjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const edge = spawn(process.execPath, ['edge/src/server.mjs'], { cwd: root, stdio: 'inherit', env: { ...process.env, SESSION_DB: '/tmp/lp-reader-smoke/sessions.sqlite' } });
@@ -30,6 +31,16 @@ try {
   const created = await (await fetch('http://127.0.0.1:3000/sessions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ paperId: 'demo', paperVersion: '0.1.0', position: { nodeId: 'sec:intro', offset: 0 }, variables: {}, annotations: [], device: 'smoke' }) })).json();
   const restored = await (await fetch(`http://127.0.0.1:3000/sessions/${created.sessionId}`)).json();
   if (restored.sessionId !== created.sessionId) throw new Error('session was not restored');
+  const writerA = new Y.Doc(), writerB = new Y.Doc();
+  writerA.getMap('annotations').set('a', { nodeId: 'sec:intro', text: 'first device note' }); writerB.getMap('annotations').set('b', { nodeId: 'fig:curve', text: 'second device note' });
+  for (const writer of [writerA, writerB]) {
+    const update = Buffer.from(Y.encodeStateAsUpdate(writer)).toString('base64');
+    const response = await fetch(`http://127.0.0.1:3000/sessions/${created.sessionId}/annotations`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ update }) });
+    if (!response.ok) throw new Error('Yjs annotation update failed');
+  }
+  const annotationState = await (await fetch(`http://127.0.0.1:3000/sessions/${created.sessionId}/annotations`)).json();
+  const merged = new Y.Doc(); Y.applyUpdate(merged, new Uint8Array(Buffer.from(annotationState.update, 'base64')));
+  if (merged.getMap('annotations').size !== 2) throw new Error('Yjs updates did not merge');
   const handoff = await (await fetch(`http://127.0.0.1:3000/handoff/${created.sessionId}`)).text();
   if (!handoff.includes('<svg') || !handoff.includes(`/?session=${created.sessionId}`)) throw new Error('handoff QR page was not rendered');
   const manifest = await (await fetch('http://127.0.0.1:3000/papers/demo/manifest')).json();

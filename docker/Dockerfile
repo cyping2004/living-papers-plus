@@ -50,6 +50,9 @@ RUN apt-get update \
  && apt-get install --no-install-recommends -y \
       lmodern \
       poppler-utils \
+      python3-ipykernel \
+      python3-jupyter-client \
+      python3-matplotlib \
       r-cran-jsonlite \
       r-cran-svglite \
  && apt-get clean \

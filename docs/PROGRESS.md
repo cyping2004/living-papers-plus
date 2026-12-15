@@ -302,3 +302,41 @@ reader smoke test passed
 # parameter cache MISS then HIT assertions.
 ```
 
+## Stage 5 — selected highlights
+
+Status: first two user-selected highlights complete (2026-12-15 UTC).
+
+- Python compile-time execution: added an external `lp-ext` preprocessor that
+  recognizes only explicit `python { exec=true }` fences, executes them in a
+  real Jupyter `python3` kernel through `jupyter_client`, and passes the
+  resulting Markdown to the unmodified upstream compiler. It supports text and
+  PNG display output; kernel errors fail the build rather than silently using
+  Pyodide. The demo's Python cell evaluates to `55`, which appears in both the
+  generated HTML and AST. Docker now includes `python3-ipykernel`,
+  `python3-jupyter-client`, and `python3-matplotlib`.
+- Cross-device handoff and collaborative annotations: sessions already have a
+  QR handoff URL. Added SQLite-persisted `Yjs` document updates at
+  `GET/POST /sessions/{sid}/annotations`. Updates merge as CRDT state rather
+  than overwriting JSON, and test annotations are anchored to manifest node IDs
+  `sec:intro` and `fig:curve`.
+- The browser Reader continues polling/PATCHing its session state; a full
+  browser-side Yjs editing widget is deferred, while the Edge API and durable
+  CRDT merge path are available for that UI.
+
+Actual commands and results:
+
+```text
+docker compose -f docker/docker-compose.yml build
+success; installed ipykernel, jupyter-client, and matplotlib in the follow-on layer
+
+docker compose -f docker/docker-compose.yml run --rm --user node app \
+  npm --workspace @living-papers-plus/lp-ext run bundle -- \
+  papers/demo/demo.md bundles/demo/0.1.0
+success; Jupyter kernel executed the demo Python cell before lpub compilation
+
+docker compose -f docker/docker-compose.yml run --rm --user node app \
+  npm --workspace @living-papers-plus/reader run test:smoke
+reader smoke test passed
+# Two independent Yjs docs merged into the same persisted session annotation state.
+```
+
