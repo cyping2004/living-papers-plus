@@ -1,7 +1,9 @@
 const paper = document.querySelector('#paper');
 const status = document.querySelector('#status');
 const section = 'sec:intro';
-let currentView = localStorage.getItem('lp-view') || (matchMedia('(max-width: 600px)').matches ? 'mobile' : 'desktop');
+const requestedView = new URLSearchParams(location.search).get('view');
+const validView = value => ['desktop', 'mobile', 'assistive', 'static'].includes(value);
+let currentView = validView(requestedView) ? requestedView : (localStorage.getItem('lp-view') || (matchMedia('(max-width: 600px)').matches ? 'mobile' : 'desktop'));
 let sessionId = new URLSearchParams(location.search).get('session') || localStorage.getItem('lp-session');
 const sessionPayload = () => ({ paperId: 'demo', paperVersion: '0.1.0', position: { nodeId: section, offset: 0 }, variables: { view: currentView }, annotations: [], device: navigator.userAgent.slice(0, 120) || 'reader' });
 const save = async () => {

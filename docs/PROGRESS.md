@@ -346,7 +346,9 @@ docker compose -f docker/docker-compose.yml exec -T app \
 200 {"ok":true,"cacheEntries":0,"sessions":0}
 ```
 
-未测量：Lighthouse 和 Pyodide 可交互耗时。由浏览器控制的离线刷新已在后续 Reader 回归测试中覆盖。服务在容器内健康时，agent 环境宿主侧代理对已发布端口返回 502；详细情况已记录在 `bench/results/results.md`。
+未测量：Pyodide 可交互耗时。Lighthouse 已在后续更新中完成诊断性运行，但 Reader
+页面的加载完整性告警使其暂不能作为正式对比分数。由浏览器控制的离线刷新已在后续
+Reader 回归测试中覆盖。服务在容器内健康时，agent 环境宿主侧代理对已发布端口返回 502；详细情况已记录在 `bench/results/results.md`。
 
 ## 后续推进（2026-12-15 UTC）
 
@@ -355,4 +357,7 @@ docker compose -f docker/docker-compose.yml exec -T app \
 - Reader 已提供浏览器端 Yjs 协作批注：读者可将文字批注锚定到 `sec:intro`，客户端将 Yjs 状态提交到既有的持久化合并端点；第二个浏览器页通过同一会话 URL 可看到该批注。批注不会覆盖另一设备的 CRDT 更新。
 - 修复了 Service Worker 的作用域，使其可控制根阅读页 `/`，并在真实 Chromium 测试中验证首次联网缓存后可离线重新打开 Reader 外壳。
 - `lp-ext` 现在在每次正常演示构建前自动写入已记录的 DOI/Semantic Scholar 缓存条目；因此引用元数据的网络超时不再让该演示构建不稳定。该缓存仅适用于任务内演示 DOI，不伪装为通用网络数据。
+- Lighthouse 12.8.2 已在容器内 Chromium 上对 `?view=static` 完成诊断性测量，并发现
+  Reader 缺少页面语言、描述元数据且请求 favicon 返回 404。相应修复已完成并通过
+  Chromium Reader 回归；由于加载完整性告警仍存在，99/94/96/90 分数仅记录为诊断值。
 

@@ -1,10 +1,17 @@
 <!doctype html>
+<html lang="zh-CN">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#173f5f">
+<meta name="description" content="Living Papers Plus：支持交互论文、静态回退、跨设备接力与协作批注的阅读器。">
 <title>Living Papers Plus 阅读器</title>
 <style>body{font:16px/1.4 system-ui;margin:0;color:#17202a}header{padding:1rem;display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;background:#eef6fb}h1{font-size:1.2rem;margin:0}nav{display:flex;gap:.4rem;flex-wrap:wrap}button{padding:.4rem .6rem}iframe{width:100%;height:calc(100vh - 5rem);border:0}#status{font-size:.85rem}#annotations{position:fixed;right:1rem;bottom:1rem;width:min(24rem,calc(100vw - 2rem));padding:.75rem;background:#fff;border:1px solid #9db5c8;border-radius:.4rem;box-shadow:0 2px 12px #0002}#annotations h2{font-size:1rem;margin:0 0:.4rem}#annotation-text{box-sizing:border-box;width:100%;min-height:4rem}#annotation-list{max-height:10rem;overflow:auto;margin:.5rem 0 0;padding-left:1.25rem}.annotation-meta{font-size:.78rem;color:#52616b}@media(max-width:600px){header{position:sticky;top:0}iframe{height:calc(100vh - 8rem)}#annotations{position:static;width:auto;border-radius:0;box-shadow:none}}</style>
+</head>
+<body>
 <header><h1>Living Papers Plus</h1><nav aria-label="阅读视图"><button data-view="desktop">桌面版</button><button data-view="mobile">移动版</button><button data-view="assistive">辅助版</button><button data-view="static">静态版</button><button id="handoff">在另一设备继续阅读</button></nav><span id="status" aria-live="polite"></span></header>
 <iframe id="paper" title="Demo 论文"></iframe>
 <aside id="annotations" aria-label="协作批注"><h2>协作批注</h2><p class="annotation-meta">当前锚点：<code id="annotation-anchor">sec:intro</code></p><label for="annotation-text">添加批注</label><textarea id="annotation-text" placeholder="这条批注会通过 Yjs 合并到同一阅读会话"></textarea><button id="annotation-add">保存批注</button><span id="annotation-status" class="annotation-meta" aria-live="polite"></span><ol id="annotation-list"></ol></aside>
 <script type="module" src="/reader/app.js"></script>
+</body>
+</html>

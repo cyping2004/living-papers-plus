@@ -4,4 +4,5 @@ node_modules/
 .cache/
 .env
 .DS_Store
+bench/results/lighthouse-*.json
 
