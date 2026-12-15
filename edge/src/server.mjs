@@ -10,6 +10,7 @@ import QRCode from 'qrcode';
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const root = path.resolve(process.env.BUNDLE_ROOT || path.join(projectRoot, 'bundles'));
 const readerRoot = path.join(projectRoot, 'reader');
+const governanceRoot = path.join(projectRoot, 'governance');
 const port = Number(process.env.PORT || 3000), cache = new Map(), logs = [];
 const maxCacheEntries = Number(process.env.EDGE_CACHE_ENTRIES || 64);
 const sessionFile = process.env.SESSION_DB || '/tmp/living-papers-plus/sessions.sqlite';
@@ -34,7 +35,8 @@ const render = (id, source, view, node) => {
   if (view === 'desktop') return source.replace(/<head([^>]*)>/i, `<head$1>${base}`);
   if (view === 'static') return `<!doctype html><meta charset="utf-8"><main><h1>${node.label}</h1><p>Static fallback for this view.</p><p><a href="/papers/${encodeURIComponent(id)}/assets/demo-static.pdf">Open PDF snapshot</a></p></main>`;
   const style = view === 'mobile' ? '<style>body{margin:0;font:18px/1.55 system-ui}article{padding:1rem;overflow-wrap:anywhere}img{max-width:100%;height:auto}</style>' : '<style>body{font:18px/1.6 system-ui}article{max-width:72ch;margin:auto;padding:1rem}a:focus{outline:3px solid #125}</style>';
-  return source.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<head([^>]*)>/i, `<head$1>${base}${style}`).replace('<article', `<article aria-label="${node.label}"`);
+  const assistive = view === 'assistive' && node.outputs.assistive?.altText ? `<aside aria-label="Figure description"><strong>Figure description:</strong> ${node.outputs.assistive.altText}</aside>` : '';
+  return source.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<head([^>]*)>/i, `<head$1>${base}${style}`).replace('<article', `<article aria-label="${node.label}"`).replace('</article>', `${assistive}</article>`);
 };
 const log = value => { logs.push({ schemaVersion: '1.0.0', timestamp: new Date().toISOString(), ...value }); if (logs.length > 200) logs.shift(); };
 const handoffPage = (id, target) => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Continue reading</title><main><h1>Continue reading</h1><p>Open this link or scan the QR code on the next device.</p><p><a href="${target}">${target}</a></p>${id}</main>`;
@@ -46,6 +48,9 @@ createServer(async (req, res) => {
     if (url.pathname === '/metrics') return json(res, 200, { cacheEntries: cache.size, sessions: sessionCount(), logs });
     if (url.pathname === '/' || url.pathname === '/reader/') return send(res, 200, 'text/html; charset=utf-8', await readFile(path.join(readerRoot, 'index.html')));
     if (url.pathname === '/reader/app.js' || url.pathname === '/reader/service-worker.js') return send(res, 200, 'text/javascript; charset=utf-8', await readFile(path.join(readerRoot, path.basename(url.pathname))));
+    if (url.pathname === '/governance/' || url.pathname === '/governance') return send(res, 200, 'text/html; charset=utf-8', await readFile(path.join(governanceRoot, 'index.html')));
+    if (url.pathname === '/governance/app.js') return send(res, 200, 'text/javascript; charset=utf-8', await readFile(path.join(governanceRoot, 'app.js')));
+    if (url.pathname === '/governance/report') { const item = await manifest('demo'); return json(res, 200, { paperId: item.paperId, version: item.version, nodeCount: item.nodes.length, artifactCount: Object.keys(item.artifacts).length, builtAt: item.builtAt, checks: { manifestPresent: true, nodeAnchors: item.nodes.length } }); }
     if (url.pathname === '/papers') { const item = await manifest('demo'); return json(res, 200, [{ paperId: item.paperId, version: item.version, title: 'Living Papers Plus Demo' }]); }
     if (url.pathname === '/sessions' && req.method === 'POST') { const value = await body(req); if (!validSession(value)) return json(res, 400, { error: 'invalid session payload' }); const session = { ...value, schemaVersion: '1.0.0', sessionId: value.sessionId || randomUUID(), updatedAt: new Date().toISOString() }; saveSession(session); return json(res, 201, session); }
     const session = url.pathname.match(/^\/sessions\/([^/]+)$/);

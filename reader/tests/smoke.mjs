@@ -35,6 +35,12 @@ try {
   const manifest = await (await fetch('http://127.0.0.1:3000/papers/demo/manifest')).json();
   const staticNode = manifest.nodes.find(node => node.outputs.static?.length);
   if (!staticNode) throw new Error('bundle has no static node for render fallback');
+  const interactiveFigure = manifest.nodes.find(node => node.id === 'fig:curve');
+  if (!interactiveFigure?.outputs.assistive?.altText || interactiveFigure.outputs.static.length < 3) throw new Error('rule alt text or multi-parameter snapshots missing');
+  const assistive = await (await fetch(`http://127.0.0.1:3000/papers/demo/sections/${encodeURIComponent(interactiveFigure.id)}?view=assistive`)).text();
+  if (!assistive.includes('Figure description:')) throw new Error('assistive view did not expose figure description');
+  const dashboard = await (await fetch('http://127.0.0.1:3000/governance/report')).json();
+  if (dashboard.nodeCount !== manifest.nodes.length) throw new Error('governance report is inconsistent with manifest');
   const params = encodeURIComponent(JSON.stringify({ viewport: 'mobile' }));
   const image1 = await fetch(`http://127.0.0.1:3000/papers/demo/nodes/${encodeURIComponent(staticNode.id)}/render?format=png&params=${params}`);
   const image2 = await fetch(`http://127.0.0.1:3000/papers/demo/nodes/${encodeURIComponent(staticNode.id)}/render?format=png&params=${params}`);

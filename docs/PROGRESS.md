@@ -238,6 +238,44 @@ The Node SQLite module emits an experimental-feature warning on Node 22.23.5;
 the dependency-free implementation is covered by the smoke test but should be
 revisited if its API changes in a future Node release.
 
+### P1/P2 update (2026-12-15 UTC)
+
+- P1: The content bundle now derives a rules-based figure description from its
+  caption and emits it as `outputs.assistive.altText`. The assistive Edge view
+  exposes that description with an accessible label. Added an Edge-hosted
+  governance page at `/governance/`; it presents current bundle metadata plus
+  cache, session, and recent-request telemetry from `/governance/report` and
+  `/metrics`.
+- P2: The external static-PDF wrapper produces snapshots for the interactive
+  quadratic figure at `n = 2`, `8`, and `20`, embeds all three in the static
+  PDF, and records the three files in the content manifest. It does not modify
+  upstream or the source paper.
+- Not implemented: dynamic Pyodide worker/preload and dynamic browser
+  screenshot conversion. The demo has no Pyodide component, while the upstream
+  screenshot converter still reproduces its zero-width-node failure. Edge
+  therefore returns declared static snapshots with an explicit fallback header.
+
+Actual commands and results:
+
+```text
+npm run generate:types
+generated manifest.schema.d.ts
+
+docker compose -f docker/docker-compose.yml run --rm --user node app \
+  npm --workspace @living-papers-plus/lp-ext run bundle -- \
+  papers/demo/demo.md bundles/demo/0.1.0
+Created html, ast, api, runtime, static multi-parameter PNGs, and demo-static.pdf
+
+docker compose -f docker/docker-compose.yml run --rm app \
+  npm --workspace @living-papers-plus/governance run check -- bundles/demo/0.1.0
+{"paperId":"demo","version":"0.1.0","checkedNodes":5,"passed":true,"failures":[]}
+
+docker compose -f docker/docker-compose.yml run --rm --user node app \
+  npm --workspace @living-papers-plus/reader run test:smoke
+reader smoke test passed
+# Includes alt-text/assistive view, three snapshots, and governance-report assertions.
+```
+
 ### P0 completion update (2026-12-11 UTC)
 
 - Added `GET /handoff/{sid}`. It retrieves a persisted session and returns an

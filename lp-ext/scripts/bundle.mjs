@@ -50,7 +50,9 @@ const walk = (value, location = '/article') => (value?.children || []).forEach((
     const id = authoredId ? `${prefix}:${authoredId}` : `${type}:${childLocation}:${contentHash.slice(0, 12)}`;
     const ordinal = stableNodes.filter(node => node.type === type).length + 1;
     const label = type === 'section' ? textOf(child).trim() : `${type === 'figure' ? 'Figure' : 'Equation'} ${ordinal}`;
-    stableNodes.push({ id, type, label, contentHash, outputs: { html: { anchorId: id }, pdf: { label }, ast: { path: childLocation }, static: type === 'figure' ? imageSources(child) : [] } });
+    const caption = child.children?.find(item => item?.type === 'component' && item.name === 'caption');
+    const altText = type === 'figure' ? `${label}. ${textOf(caption).trim() || 'Figure content.'}` : undefined;
+    stableNodes.push({ id, type, label, contentHash, outputs: { html: { anchorId: id }, pdf: { label }, ast: { path: childLocation }, static: type === 'figure' ? imageSources(child) : [], ...(altText ? { assistive: { altText } } : {}) } });
   }
   walk(child, childLocation);
 });
@@ -68,6 +70,13 @@ for (const node of stableNodes.filter(node => node.type === 'figure')) {
     try { await access(path.join(output, file)); return file; } catch { return null; }
   }))).filter(Boolean);
 }
+try {
+  const snapshots = JSON.parse(await readFile(path.join(output, 'static', 'snapshots.json'), 'utf8'));
+  for (const node of stableNodes) {
+    const authorLabel = node.id.startsWith('fig:') ? node.id.slice(4) : null;
+    if (authorLabel && Array.isArray(snapshots[authorLabel])) node.outputs.static.push(...snapshots[authorLabel]);
+  }
+} catch { /* The paper has no multi-parameter static snapshots. */ }
 const manifest = { schemaVersion: '1.0.0', paperId: 'demo', version: '0.1.0', sourceHash, builtAt: new Date().toISOString(), upstreamCommit: process.env.UPSTREAM_COMMIT || '2d3fb6a3c583234a1e99bbfeeada139b8041b0aa', nodes: stableNodes, artifacts: { html: await artifact(htmlPath), pdf: await artifact(path.join(output, 'demo-static.pdf')), ast: await artifact(astPath), api: await artifact(apiPath) } };
 await writeFile(path.join(output, 'manifest.json'), JSON.stringify(manifest, null, 2));
 console.log(`Created content bundle ${output}`);

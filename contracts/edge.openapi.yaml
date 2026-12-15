@@ -44,6 +44,12 @@ paths:
     get:
       parameters: [{ name: sid, in: path, required: true, schema: { type: string } }]
       responses: { '200': { description: QR-code handoff page }, '404': { description: Unknown session } }
+  /governance/report:
+    get:
+      responses: { '200': { description: Current bundle governance summary } }
+  /metrics:
+    get:
+      responses: { '200': { description: Edge cache, session, and recent request metrics } }
 components:
   parameters:
     PaperId: { name: id, in: path, required: true, schema: { type: string } }

@@ -3,6 +3,9 @@
 ## 1.0.0 — 2026-12-11
 
 - Added the `GET /handoff/{sid}` QR handoff page to the Edge API contract.
+- Added optional rule-generated figure `outputs.assistive.altText` to the
+  manifest contract.
+- Added `GET /governance/report` and `GET /metrics` to the Edge API contract.
 
 ## 1.0.0 — 2026-12-10
 

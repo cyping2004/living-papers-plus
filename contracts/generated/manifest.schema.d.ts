@@ -40,6 +40,9 @@ export interface Node {
       path?: string;
       [k: string]: unknown;
     };
+    assistive?: {
+      altText?: string;
+    };
     static?: string[];
   };
 }

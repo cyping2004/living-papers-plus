@@ -1,0 +1,3 @@
+const summary = document.querySelector('#summary'), logs = document.querySelector('#logs'), status = document.querySelector('#status');
+const draw = async () => { try { const [report, metrics] = await Promise.all([fetch('/governance/report').then(r => r.json()), fetch('/metrics').then(r => r.json())]); summary.innerHTML = Object.entries({ paper: `${report.paperId}@${report.version}`, nodes: report.nodeCount, artifacts: report.artifactCount, sessions: metrics.sessions, cachedRenders: metrics.cacheEntries }).map(([key, value]) => `<dt>${key}</dt><dd>${value}</dd>`).join(''); logs.textContent = JSON.stringify(metrics.logs.slice(-20), null, 2); status.textContent = 'Updated'; } catch { status.textContent = 'Unavailable'; } };
+draw(); setInterval(draw, 5000);
