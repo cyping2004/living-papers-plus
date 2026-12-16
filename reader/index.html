@@ -4,60 +4,322 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0e2420">
-<meta name="description" content="Living Papers Plus：支持交互论文、静态回退、跨设备接力与协作批注的阅读器。">
+<meta name="description" content="Living Papers Plus：支持四视图分层阅读、实时协作批注、跨设备接力、离线缓存与内容治理验证的阅读器。">
 <title>Living Papers Plus 阅读器</title>
 <style>
-:root { --ink:#0e2420; --ink-2:#14302b; --brass:#e8a317; --paper:#e7eeea; --line:#ffffff24; }
+:root { --ink:#0e2420; --ink-2:#14302b; --brass:#e8a317; --paper:#e7eeea; --card:#fff; --line:#d5e0d8; --muted:#52616b; --shadow:0 10px 24px #10202c12; }
 * { box-sizing:border-box; }
 html, body { height:100%; }
-body { margin:0; color:#17202a; background:var(--paper); font:15px/1.45 "Segoe UI", system-ui; display:grid; grid-template-columns:minmax(0,1fr) 320px; grid-template-rows:auto minmax(0,1fr); }
-header { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:.85rem 1.1rem; align-items:center; padding:.85rem 1.1rem; background:var(--ink); color:#f3f6f4; }
-.brand { display:flex; gap:.7rem; align-items:center; min-width:14rem; }
-.mark { width:2.1rem; height:2.1rem; margin:0; display:grid; place-items:center; border-radius:.55rem; background:var(--brass); color:#1a1408; font-weight:800; }
-.brand h1 { margin:0; font-size:1.05rem; letter-spacing:.01em; }
-.brand p { margin:.1rem 0 0; color:#c9d7d2; font-size:.78rem; }
-nav { display:flex; gap:.35rem; flex-wrap:wrap; align-items:center; }
-nav[aria-label="阅读视图"] { padding:.2rem; background:#ffffff14; border-radius:999px; }
-button, .tool { font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:999px; padding:.42rem .75rem; text-decoration:none; cursor:pointer; }
-nav[aria-label="阅读视图"] button { border-color:transparent; }
-button[aria-pressed="true"] { background:var(--brass); color:#1a1408; border-color:var(--brass); font-weight:700; }
-.tools { display:flex; gap:.4rem; align-items:center; margin-left:auto; }
-#status, #view-note { color:#d5e2dc; font-size:.82rem; }
-#view-note { flex-basis:100%; margin:0; }
-.stage { min-height:0; display:flex; justify-content:center; padding:14px; background:
-  radial-gradient(circle at top, #ffffff55, transparent 46%), var(--paper); }
-iframe { width:100%; height:100%; border:0; border-radius:16px; background:#fff; box-shadow:0 16px 40px #10202c22; }
-body[data-view="mobile"] iframe { width:min(390px,100%); border:12px solid #121a22; border-radius:36px; }
-body[data-view="assistive"] { --paper:#f3e6cf; }
-body[data-view="assistive"] iframe { width:min(760px,100%); border:4px solid #1c140c; border-radius:18px; background:#fff6e8; }
-body[data-view="static"] { --paper:#e7dcc8; }
-body[data-view="static"] iframe { width:min(820px,100%); border-radius:4px; box-shadow:0 18px 40px #3a2a1428; }
-#annotations { margin:14px 14px 14px 0; padding:1rem; background:#fff; border:1px solid #d5e0d8; border-radius:16px; box-shadow:0 10px 24px #10202c12; overflow:auto; }
-#annotations h2 { margin:0 0 .35rem; font-size:1rem; }
-#annotations h2::before { content:""; display:inline-block; width:.55rem; height:.55rem; margin-right:.4rem; border-radius:50%; background:var(--brass); }
-#annotation-text { box-sizing:border-box; width:100%; min-height:5.5rem; margin:.35rem 0; padding:.6rem; border:1px solid #c9d5ce; border-radius:10px; font:inherit; }
-#annotation-add { background:var(--ink); color:#fff; border-color:var(--ink); }
-.annotation-meta { color:#52616b; font-size:.78rem; }
-#annotation-list { max-height:16rem; overflow:auto; margin:.6rem 0 0; padding-left:1.1rem; }
-@media (max-width:980px) {
-  body { display:block; height:auto; }
-  .stage { height:70vh; }
-  iframe { height:100%; }
-  #annotations { margin:0; border-radius:0; }
+body { margin:0; color:#17202a; background:var(--paper); font:14px/1.45 "Segoe UI", system-ui; display:flex; flex-direction:column; min-height:100vh; }
+[hidden] { display:none !important; }
+button, .tool, .link-btn { font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:999px; padding:.4rem .72rem; text-decoration:none; cursor:pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline:2px solid var(--focus, #1d6f5f); outline-offset:2px; }
+
+/* Header + layer status pills */
+header.topbar { background:var(--ink); color:#f3f6f4; padding:.7rem 1rem .55rem; display:flex; flex-wrap:wrap; gap:.6rem 1rem; align-items:center; }
+.brand { display:flex; gap:.65rem; align-items:center; min-width:12.5rem; }
+.mark { width:2rem; height:2rem; margin:0; display:grid; place-items:center; border-radius:.55rem; background:var(--brass); color:#1a1408; font-weight:800; }
+.brand h1 { margin:0; font-size:1rem; letter-spacing:.01em; }
+.brand p { margin:.08rem 0 0; color:#c9d7d2; font-size:.72rem; }
+nav[aria-label="论文示例"] { display:flex; gap:.25rem; flex-wrap:wrap; }
+nav[aria-label="论文示例"] button { border-color:#ffffff2b; color:#dce8e3; font-size:.76rem; padding:.3rem .65rem; }
+nav[aria-label="论文示例"] button[aria-pressed="true"] { background:#ffffff1f; border-color:#ffffff55; color:#fff; font-weight:700; }
+.view-switch { display:flex; gap:.28rem; padding:.2rem; background:#ffffff12; border-radius:16px; }
+.view-switch button { display:flex; flex-direction:column; align-items:flex-start; gap:.02rem; padding:.32rem .68rem; border:1px solid transparent; border-radius:12px; line-height:1.15; color:#dce8e3; }
+.view-switch button b { font-size:.83rem; }
+.view-switch button small { font-size:.64rem; color:#9fb7ae; letter-spacing:.02em; }
+.view-switch button[aria-pressed="true"] { background:var(--brass); color:#1a1408; border-color:var(--brass); }
+.view-switch button[aria-pressed="true"] small { color:#4a3708; }
+.tools { margin-left:auto; display:flex; gap:.35rem; align-items:center; flex-wrap:wrap; }
+.tools button, .tools .tool { border:1px solid #ffffff30; border-radius:999px; padding:.34rem .68rem; background:transparent; color:#f3f6f4; font-size:.78rem; }
+.tools button:hover, .tools .tool:hover { background:#ffffff18; }
+.tools button[data-busy="true"] { opacity:.65; }
+#status { color:#d5e2dc; font-size:.76rem; }
+.subbar { flex-basis:100%; display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .8rem; font-size:.77rem; color:#c9d7d2; }
+#view-note { margin:0; flex:1 1 24rem; line-height:1.5; }
+.subbar-meta { display:flex; gap:.32rem; flex-wrap:wrap; align-items:center; }
+.pill { border:1px solid #ffffff26; background:#ffffff12; border-radius:999px; padding:.13rem .52rem; font-size:.69rem; color:#e3ede8; white-space:nowrap; }
+.pill[data-state="ok"] { border-color:#7fd6c2; color:#b9f2e5; }
+.pill[data-state="warn"] { border-color:#e8a317; color:#ffd98a; }
+.pill[data-state="bad"] { border-color:#ef8a7a; color:#ffc3b8; }
+button.pill { cursor:pointer; }
+button.pill:hover { background:#ffffff22; }
+#fallback-banner { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem; border:1px solid #e0b34d; background:#fff4d6; color:#4a3204; border-radius:12px; padding:.55rem .75rem; font-size:.8rem; line-height:1.45; box-shadow:var(--shadow); }
+#fallback-banner b { color:#7a4b00; letter-spacing:.04em; }
+#fallback-banner span { flex:1 1 18rem; }
+#fallback-banner button { border-color:#c8901f; background:#fff; color:#4a3204; padding:.3rem .65rem; font-size:.76rem; }
+#progress { flex-basis:100%; height:4px; background:#ffffff22; border-radius:999px; overflow:hidden; }
+#progress > span { display:block; height:100%; width:100%; background:var(--brass); transform:scaleX(0); transform-origin:left center; transition:transform .12s linear; }
+
+/* Workspace shell (desktop default: nav rail | stage | collaboration rail) */
+.workspace { flex:1; min-height:0; display:grid; grid-template-columns:228px minmax(0,1fr) 328px; gap:12px; padding:12px; }
+.rail { min-height:0; overflow:auto; display:flex; flex-direction:column; gap:10px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:.8rem .85rem; box-shadow:var(--shadow); }
+.card h2 { margin:0 0 .45rem; font-size:.84rem; letter-spacing:.03em; color:var(--ink); display:flex; align-items:center; gap:.4rem; }
+.card h2::before { content:""; width:.5rem; height:.5rem; border-radius:50%; background:var(--brass); flex:none; }
+.badge { margin-left:auto; font-size:.68rem; font-weight:600; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:.05rem .4rem; }
+.stage { min-width:0; min-height:0; display:flex; flex-direction:column; gap:8px; }
+.stage-bar { display:flex; justify-content:space-between; gap:.6rem; align-items:center; font-size:.75rem; color:var(--muted); padding:0 .25rem; }
+.stage-bar strong { color:var(--ink); font-size:.84rem; }
+iframe#paper { flex:1; width:100%; height:100%; min-height:0; border:0; border-radius:16px; background:#fff; box-shadow:0 16px 40px #10202c22; }
+
+/* Left rail: outline + four-layer live status */
+#outline { display:flex; flex-direction:column; gap:.3rem; }
+#outline button { text-align:left; border:1px solid var(--line); background:#f4f7f4; color:#17202a; border-radius:10px; padding:.4rem .55rem; font-size:.79rem; }
+#outline button[aria-pressed="true"] { background:var(--ink); color:#fff; border-color:var(--ink); font-weight:700; }
+.layers { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.42rem; }
+.layers li { display:grid; grid-template-columns:4.1rem minmax(0,1fr); gap:.35rem; align-items:baseline; font-size:.73rem; }
+.layers b { color:var(--ink); }
+.layers span { color:var(--muted); overflow-wrap:anywhere; }
+.annotation-meta { color:var(--muted); font-size:.74rem; margin:.2rem 0; }
+
+/* Right rail panels */
+#annotations { margin:0; }
+#annotation-text { box-sizing:border-box; width:100%; min-height:4.8rem; margin:.25rem 0 .35rem; padding:.55rem .6rem; border:1px solid #c9d5ce; border-radius:10px; font:inherit; resize:vertical; }
+.row { display:flex; align-items:center; gap:.45rem; flex-wrap:wrap; margin:.3rem 0; }
+#annotation-add, #verify-panel-btn { background:var(--ink); color:#fff; border-color:var(--ink); }
+#annotation-add:hover, #verify-panel-btn:hover { background:var(--ink-2); }
+.check { display:flex; gap:.35rem; align-items:center; font-size:.74rem; color:var(--muted); margin:.15rem 0 .1rem; }
+#annotation-list { max-height:15rem; overflow:auto; margin:.4rem 0 0; padding:0 0 0 1.15rem; font-size:.8rem; }
+#annotation-list li { margin-bottom:.55rem; }
+#annotation-list .annotation-text { display:block; white-space:pre-wrap; overflow-wrap:anywhere; color:#17202a; }
+.note-actions { display:flex; gap:.3rem; margin-top:.22rem; }
+.note-actions button { font-size:.68rem; padding:.12rem .45rem; border:1px solid var(--line); border-radius:999px; background:#f4f7f4; color:#17202a; }
+#find { display:flex; gap:.3rem; flex-wrap:wrap; }
+#find input { flex:1 1 8rem; min-width:0; border:1px solid #c9d5ce; border-radius:999px; padding:.4rem .68rem; font:inherit; }
+#find button { border-color:var(--line); color:#17202a; background:#f4f7f4; padding:.35rem .6rem; font-size:.76rem; }
+#edge-chips { display:flex; flex-wrap:wrap; gap:.32rem; }
+#edge-chips button { border-color:var(--line); color:#17202a; background:#f4f7f4; padding:.28rem .6rem; font-size:.76rem; }
+#edge-chips button[aria-pressed="true"] { background:var(--brass); border-color:var(--brass); color:#1a1408; font-weight:700; }
+#edge-shot img { width:100%; margin-top:.45rem; border:1px solid var(--line); border-radius:10px; background:#fff; cursor:zoom-in; }
+.facts { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:.28rem .55rem; margin:.2rem 0 .55rem; font-size:.73rem; }
+.facts dt { color:var(--muted); }
+.facts dd { margin:0; overflow-wrap:anywhere; }
+#verify-result { min-height:1.2rem; }
+.link-btn { display:inline-block; font-size:.76rem; border:1px solid var(--line); border-radius:999px; padding:.32rem .68rem; color:var(--ink); background:#f4f7f4; }
+
+/* Assistive toolbar (only shown in assistive view) */
+.stage-tools { display:none; flex-wrap:wrap; gap:.4rem; align-items:center; background:#1c140c; color:#fff6e8; border-radius:14px; padding:.5rem .65rem; font-size:.78rem; box-shadow:var(--shadow); }
+.stage-tools .tools-label { font-weight:700; letter-spacing:.05em; color:#ffd27a; margin-right:.15rem; }
+.stage-tools button { border:1px solid #ffffff38; color:#fff6e8; background:transparent; padding:.28rem .62rem; font-size:.76rem; }
+.stage-tools button[aria-pressed="true"] { background:#ffd27a; border-color:#ffd27a; color:#1c140c; font-weight:700; }
+.stage-tools .tools-val { color:#e8d9c4; font-size:.72rem; }
+
+/* Mobile app shell: bottom tabs drive bottom-sheet panels */
+.mobile-tabs { display:none; position:fixed; left:0; right:0; bottom:0; z-index:40; background:var(--ink); padding:6px 8px; gap:6px; justify-content:space-around; border-top:1px solid #ffffff22; }
+.mobile-tabs button { flex:1; border:1px solid transparent; background:transparent; color:#dbe8e2; border-radius:10px; padding:.45rem .3rem; font-size:.78rem; }
+.mobile-tabs button[aria-pressed="true"] { background:var(--brass); color:#1a1408; font-weight:700; }
+
+/* Static archive layout: no nav rail, provenance rail only */
+body[data-view="static"] { background:#e7dcc8; }
+body[data-view="static"] .workspace { grid-template-columns:minmax(0,1fr) 300px; }
+body[data-view="static"] .rail-left { display:none; }
+body[data-view="static"] .rail-right .panel:not([data-panel="provenance"]) { display:none; }
+body[data-view="static"] .stage { align-items:center; }
+body[data-view="static"] iframe#paper { width:min(880px,100%); border-radius:6px; box-shadow:0 18px 40px #3a2a1428; }
+body[data-view="static"] .stage-bar { width:min(880px,100%); }
+
+/* Floating helpers */
+#quote, #lightbox, #cite-card, .modal { position:fixed; z-index:50; }
+#quote { background:var(--ink); color:#fff; border-color:var(--ink); box-shadow:0 8px 20px #10202c33; }
+#lightbox { inset:0; display:grid; place-items:center; background:#0e2420d0; }
+#lightbox img { max-width:min(920px,92vw); max-height:84vh; background:#fff; border-radius:12px; }
+#lightbox button, #cite-card button { position:absolute; }
+#lightbox button { top:16px; right:16px; background:#fff; color:#17202a; }
+#cite-card { width:min(22rem,calc(100vw - 1.5rem)); padding:.85rem .95rem .95rem; background:#fff; color:#17202a; border:1px solid var(--line); border-radius:14px; box-shadow:0 16px 40px #10202c33; }
+#cite-card p { margin:.2rem 2rem .2rem 0; }
+#cite-card button { top:.55rem; right:.55rem; border-color:var(--line); color:#17202a; }
+
+.modal { inset:0; display:grid; place-items:center; padding:16px; background:#0e2420cc; }
+.modal-card { width:min(30rem,100%); background:#fff; color:#17202a; border-radius:18px; padding:1.15rem 1.2rem 1.2rem; box-shadow:0 24px 60px #0006; }
+.modal-card h2 { margin:0 0 .25rem; font-size:1.15rem; }
+.handoff-svg { display:grid; place-items:center; padding:.55rem 0; }
+.handoff-svg svg { background:#fff; border:1px solid var(--line); border-radius:12px; }
+.handoff-link { margin:.25rem 0 .45rem; font-size:.78rem; overflow-wrap:anywhere; }
+.handoff-link a { color:#1d6f5f; font-weight:600; }
+
+/* View-specific structures */
+body[data-view="mobile"] { background:#dfe7ee; }
+body[data-view="mobile"] .workspace { display:block; padding:10px 10px 72px; }
+body[data-view="mobile"] .rail-left { display:none; }
+body[data-view="mobile"] .stage { height:calc(100vh - 220px); min-height:420px; max-width:460px; margin:0 auto; }
+body[data-view="mobile"] iframe#paper { border:10px solid #121a22; border-radius:32px; box-shadow:0 18px 40px #10202c40; background:#fff; }
+body[data-view="mobile"] .mobile-tabs { display:flex; }
+body[data-view="mobile"] .rail-right { display:none; }
+body[data-view="mobile"][data-mobile-tab="outline"] .rail-left,
+body[data-view="mobile"][data-mobile-tab="annotations"] .rail-right,
+body[data-view="mobile"][data-mobile-tab="tools"] .rail-right { display:flex; position:fixed; z-index:35; left:8px; right:8px; bottom:58px; max-height:62vh; overflow:auto; box-shadow:0 20px 50px #10202c40; }
+body[data-view="mobile"][data-mobile-tab="outline"] .rail-left #layer-card { display:none; }
+body[data-view="mobile"][data-mobile-tab="annotations"] .rail-right .panel:not([data-panel="annotations"]),
+body[data-view="mobile"][data-mobile-tab="tools"] .rail-right .panel[data-panel="annotations"] { display:none; }
+body[data-view="mobile"] .stage-bar { max-width:460px; margin:0 auto; width:100%; }
+
+body[data-view="assistive"] { background:#f3e6cf; }
+body[data-view="assistive"] .workspace { grid-template-columns:minmax(0,1fr); padding:14px; max-width:1180px; margin:0 auto; width:100%; }
+body[data-view="assistive"] .rail-left, body[data-view="assistive"] .rail-right { display:none; }
+body[data-view="assistive"] .stage { align-items:center; }
+body[data-view="assistive"] .stage-tools { display:flex; width:min(820px,100%); }
+body[data-view="assistive"] .stage-bar { width:min(820px,100%); }
+body[data-view="assistive"] iframe#paper { flex:1; width:min(820px,100%); border:4px solid #1c140c; border-radius:18px; background:#fff6e8; }
+
+@media (max-width: 980px) {
+  .workspace { grid-template-columns:minmax(0,1fr); }
+  .rail { max-height:none; }
+  .views, .stage { min-height:60vh; }
   .tools { margin-left:0; }
+  body[data-view="static"] .workspace { grid-template-columns:minmax(0,1fr); }
 }
 </style>
 </head>
-<body data-view="desktop">
-<header>
-<div class="brand"><p class="mark">P</p><div><h1>Living Papers Plus</h1><p>阅读外壳与原论文网页分开</p></div></div>
-<nav aria-label="论文示例"><button data-paper="barnes-hut">Barnes-Hut</button><button data-paper="old-faithful">Old Faithful</button><button data-paper="demo">Demo</button></nav>
-<nav aria-label="阅读视图"><button data-view="desktop" aria-pressed="true">桌面版</button><button data-view="mobile">移动版</button><button data-view="assistive">辅助版</button><button data-view="static">静态版</button></nav>
-<div class="tools"><button id="handoff">在另一设备继续阅读</button><a class="tool" id="governance" href="/governance/">评价</a><a class="tool" href="/compare/">对照</a><span id="status" aria-live="polite"></span></div>
-<p id="view-note">桌面版保留原论文版式和交互脚本。</p>
+<body data-view="desktop" data-mobile-tab="read">
+<header class="topbar">
+  <div class="brand">
+    <p class="mark" aria-hidden="true">P</p>
+    <div><h1>Living Papers Plus</h1><p>内容 · 边缘 · 终端 · 治理</p></div>
+  </div>
+  <nav aria-label="论文示例">
+    <button type="button" data-paper="barnes-hut">Barnes-Hut</button>
+    <button type="button" data-paper="old-faithful">Old Faithful</button>
+    <button type="button" data-paper="demo">Demo</button>
+  </nav>
+  <nav aria-label="阅读视图" class="view-switch">
+    <button type="button" data-view="desktop" aria-pressed="true"><b>桌面</b><small>交互 · 可离线</small></button>
+    <button type="button" data-view="mobile"><b>移动</b><small>窄屏 · 快照降级</small></button>
+    <button type="button" data-view="assistive"><b>辅助</b><small>语义 · 朗读</small></button>
+    <button type="button" data-view="static"><b>静态</b><small>归档 · 验证</small></button>
+  </nav>
+  <div class="tools">
+    <button id="handoff" type="button">二维码接力</button>
+    <button id="verify-btn" type="button">验证内容</button>
+    <a class="tool" id="governance" href="/governance/">治理面板</a>
+    <a class="tool" href="/compare/">创新点导览</a>
+    <span id="status" aria-live="polite"></span>
+  </div>
+  <div class="subbar">
+    <p id="view-note">桌面版：三栏协作结构——左侧目录与四层状态，中间保留原论文交互脚本，右侧实时批注、边缘快照与内容验证。</p>
+    <div class="subbar-meta">
+      <span class="pill" id="pill-session">会话未建立</span>
+      <span class="pill" id="pill-live">实时未连接</span>
+      <button type="button" class="pill" id="pill-presence" title="点击修改显示昵称">在线 1 人</button>
+      <span class="pill" id="pill-cache">边缘 --</span>
+      <span class="pill" id="pill-verify">治理待验证</span>
+      <span class="pill" id="pill-offline" data-state="warn" hidden>离线模式</span>
+      <span class="pill" id="progress-text">阅读进度 0%</span>
+    </div>
+    <div id="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+  </div>
 </header>
-<div class="stage"><iframe id="paper" title="Demo 论文"></iframe></div>
-<aside id="annotations" aria-label="协作批注"><h2>协作批注</h2><p class="annotation-meta">当前锚点：<code id="annotation-anchor">sec:intro</code></p><label for="annotation-text">添加批注</label><textarea id="annotation-text" placeholder="这条批注会通过 Yjs 合并到同一阅读会话"></textarea><button id="annotation-add">保存批注</button><span id="annotation-status" class="annotation-meta" aria-live="polite"></span><ol id="annotation-list"></ol></aside>
-<script type="module" src="/reader/app.js"></script>
+
+<div class="workspace">
+  <aside class="rail rail-left" aria-label="阅读导航">
+    <section class="card">
+      <h2>章节导航</h2>
+      <nav id="outline" aria-label="章节"></nav>
+      <p class="annotation-meta" id="position-meta">当前节点：sec:intro</p>
+    </section>
+    <section class="card" id="layer-card">
+      <h2>四层运行状态</h2>
+      <ul class="layers">
+        <li data-layer="content"><b>内容层</b><span id="layer-content">等待 manifest</span></li>
+        <li data-layer="edge"><b>边缘层</b><span id="layer-edge">缓存 -- · 实时 --</span></li>
+        <li data-layer="reader"><b>终端层</b><span id="layer-reader">桌面视图</span></li>
+        <li data-layer="governance"><b>治理层</b><span id="layer-governance">待验证</span></li>
+      </ul>
+    </section>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-bar">
+      <strong id="paper-title">正在加载论文…</strong>
+      <span id="stage-meta">--</span>
+    </div>
+    <div class="stage-tools" id="assistive-tools" aria-label="辅助阅读工具">
+      <span class="tools-label">辅助工具</span>
+      <button id="a11y-font-dec" type="button" title="减小字号">A−</button>
+      <button id="a11y-font-inc" type="button" title="增大字号">A+</button>
+      <span id="a11y-scale-val" class="tools-val">100%</span>
+      <button id="a11y-contrast" type="button" aria-pressed="false">高对比</button>
+      <button id="a11y-speak" type="button" aria-pressed="false">朗读本节</button>
+      <span id="a11y-status" class="tools-val" aria-live="polite"></span>
+    </div>
+    <div id="fallback-banner" hidden role="status" aria-live="polite">
+      <b>离线回退</b><span id="fallback-detail">当前视图未缓存，已显示静态归档。</span>
+      <button id="fallback-retry" type="button">重试当前视图</button>
+    </div>
+    <iframe id="paper" title="论文正文"></iframe>
+  </main>
+
+  <aside class="rail rail-right" id="right-rail" aria-label="协作与工具">
+    <section class="card panel" id="annotations" data-panel="annotations">
+      <h2>协作批注 <span class="badge" id="annotation-count">0</span></h2>
+      <p class="annotation-meta" id="presence-list" aria-live="polite">在线成员：仅你</p>
+      <p class="annotation-meta">当前锚点：<code id="annotation-anchor">sec:intro</code></p>
+      <textarea id="annotation-text" placeholder="选中正文后可摘录，或直接输入当前节点批注；会通过 Yjs 合并到同一会话"></textarea>
+      <div class="row"><button id="annotation-add" type="button">保存批注</button><span id="annotation-status" class="annotation-meta" aria-live="polite"></span></div>
+      <div class="row">
+        <button id="annotation-export-json" type="button" class="link-btn" title="导出会话批注为 JSON">导出 JSON</button>
+        <button id="annotation-export-md" type="button" class="link-btn" title="导出会话批注为 Markdown">导出 Markdown</button>
+      </div>
+      <p class="annotation-meta">批注文本会同步高亮到正文，点击正文高亮可定位回批注。</p>
+      <label class="check"><input type="checkbox" id="only-section"> 仅看当前章节</label>
+      <ol id="annotation-list"></ol>
+    </section>
+    <section class="card panel" data-panel="find">
+      <h2>文内检索</h2>
+      <form id="find">
+        <input id="find-text" type="search" placeholder="查找正文" autocomplete="off">
+        <button id="find-prev" type="button">上一处</button>
+        <button id="find-next" type="submit">下一处</button>
+      </form>
+      <p class="annotation-meta" id="find-count">回车查找。Ctrl+F 也会打开这里。</p>
+    </section>
+    <section class="card panel" id="edge-shot" data-panel="snapshots" hidden>
+      <h2>边缘快照</h2>
+      <p class="annotation-meta">构建期算好的参数快照，由边缘层按参数分发并缓存，不冒充实时计算。</p>
+      <div id="edge-chips"></div>
+      <img id="edge-image" alt="边缘分发的参数快照">
+      <p class="annotation-meta" id="edge-cache"></p>
+      <div class="row"><button id="edge-locate" type="button">在正文定位</button></div>
+    </section>
+    <section class="card panel" data-panel="provenance">
+      <h2>内容包与治理</h2>
+      <dl class="facts" id="paper-facts"></dl>
+      <div class="row">
+        <button id="verify-panel-btn" type="button">验证产物与运行时</button>
+        <button id="baseline-panel-btn" type="button" class="link-btn" title="将当前内容指纹记录为新的治理基线">设为基线</button>
+      </div>
+      <p class="annotation-meta" id="verify-result" aria-live="polite">尚未验证</p>
+      <dl class="facts" id="verify-facts"></dl>
+      <div class="row"><a id="pdf-link" class="link-btn" href="#" target="_blank" rel="noopener">打开 PDF 快照</a></div>
+    </section>
+  </aside>
+</div>
+
+<nav class="mobile-tabs" aria-label="移动视图工具">
+  <button type="button" data-mobile-tab="read" aria-pressed="true">阅读</button>
+  <button type="button" data-mobile-tab="outline">目录</button>
+  <button type="button" data-mobile-tab="annotations">批注</button>
+  <button type="button" data-mobile-tab="tools">工具</button>
+</nav>
+
+<button id="quote" type="button" hidden>摘录到批注</button>
+<div id="lightbox" hidden><button id="lightbox-close" type="button">关闭</button><img id="lightbox-image" alt=""></div>
+<aside id="cite-card" hidden><p class="annotation-meta">参考文献</p><p id="cite-card-text"></p><button id="cite-card-close" type="button">关闭</button></aside>
+
+<div id="handoff-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="handoff-title">
+  <div class="modal-card">
+    <h2 id="handoff-title">在另一台设备继续阅读</h2>
+    <p class="annotation-meta">二维码指向当前会话地址，阅读位置、视图和批注会实时同步。</p>
+    <div id="handoff-svg" class="handoff-svg"></div>
+    <p class="handoff-link"><a id="handoff-link" href="#" target="_blank" rel="noopener"></a></p>
+    <div class="row">
+      <button id="handoff-copy" type="button">复制会话链接</button>
+      <a id="handoff-page-link" class="link-btn" href="#" target="_blank" rel="noopener">打开接力页</a>
+      <button id="handoff-close" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/reader/app.js?v=21"></script>
 </body>
 </html>

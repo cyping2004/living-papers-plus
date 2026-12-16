@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Living Papers Plus Edge API
-  version: 1.0.0
+  version: 1.1.0
 paths:
   /health:
     get:
@@ -13,6 +13,25 @@ paths:
     get:
       parameters: [{ $ref: '#/components/parameters/PaperId' }]
       responses: { '200': { description: Bundle manifest, content: { application/json: { schema: { $ref: 'manifest.schema.json' } } } }, '404': { description: Unknown paper } }
+  /papers/{id}/verify:
+    get:
+      parameters: [{ $ref: '#/components/parameters/PaperId' }]
+      responses:
+        '200': { description: Hash, anchor, AST, browser runtime, local dependency mirror, content fingerprint/signature and baseline diff result }
+        '404': { description: Unknown paper }
+  /papers/{id}/baseline:
+    post:
+      parameters: [{ $ref: '#/components/parameters/PaperId' }]
+      responses:
+        '200': { description: Record the current content fingerprint, artifact hashes and node hashes as the new governance baseline }
+        '404': { description: Unknown paper }
+  /reader/vendor/{path}:
+    get:
+      parameters:
+        - { name: path, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Locally mirrored browser runtime, CDN dependency or manifest file }
+        '404': { description: Unknown vendor file }
   /papers/{id}/sections/{sid}:
     get:
       parameters:
@@ -40,6 +59,24 @@ paths:
       parameters: [{ name: sid, in: path, required: true, schema: { type: string } }]
       requestBody: { required: true, content: { application/json: { schema: { $ref: 'session.schema.json' } } } }
       responses: { '200': { description: Updated session, content: { application/json: { schema: { $ref: 'session.schema.json' } } } } }
+  /sessions/{sid}/events:
+    get:
+      parameters:
+        - { name: sid, in: path, required: true, schema: { type: string } }
+        - { name: clientId, in: query, schema: { type: string }, description: Ephemeral online member identity }
+        - { name: name, in: query, schema: { type: string }, description: Display nickname shown to collaborators }
+        - { name: device, in: query, schema: { type: string } }
+        - { name: view, in: query, schema: { enum: [desktop, mobile, assistive, static] } }
+        - { name: section, in: query, schema: { type: string } }
+      responses:
+        '200': { description: Server-Sent Events stream (ready, presence, session, annotations); presence broadcasts online members and view/section changes }
+        '404': { description: Unknown session }
+  /sessions/{sid}/handoff:
+    get:
+      parameters: [{ name: sid, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Handoff target URL, page URL and SVG QR code }
+        '404': { description: Unknown session }
   /handoff/{sid}:
     get:
       parameters: [{ name: sid, in: path, required: true, schema: { type: string } }]
@@ -53,7 +90,9 @@ paths:
       responses: { '200': { description: Merged Base64 Yjs state update }, '400': { description: Invalid update } }
   /governance/report:
     get:
-      responses: { '200': { description: Current bundle governance summary } }
+      parameters:
+        - { name: paper, in: query, schema: { type: string } }
+      responses: { '200': { description: Bundle governance summary with live artifact/anchor/runtime/vendor verification, HMAC signature, baseline diff and Edge telemetry } }
   /metrics:
     get:
       responses: { '200': { description: Edge cache, session, and recent request metrics } }

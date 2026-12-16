@@ -72,6 +72,21 @@ html = html.includes('</body>')
   ? html.replace('</body>', `${anchorMarkup}\n</body>`)
   : html.replace('</html>', `${anchorMarkup}\n</html>`);
 await writeFile(htmlPath, html);
+// Upstream bundles d3-require for component dependencies while the reader
+// supplies the Observable runtime loader. Both inject global <script> tags
+// into the same define queue, so serialize them through one shared chain.
+// Route desktop component dependencies through the same-origin local mirror so
+// the interactive view hydrates offline without any external network access.
+const localizeCdn = value => value
+  .replaceAll('https://cdn.jsdelivr.net/npm/', '/reader/vendor/cdn/')
+  .replaceAll('https://cdn.observableusercontent.com/npm/', '/reader/vendor/cdn/');
+const bundleJsPath = path.join(output, 'bundle.js');
+const loaderPattern = `new Promise(((t,n)=>{const r=document.createElement("script");r.onload=()=>{try{t(Xe.pop()(s(e)))}catch(e){n(new it("invalid module"))}r.remove()},r.onerror=()=>{n(new it("unable to load module")),r.remove()},r.async=!0,r.src=e,window.define=ht,document.head.appendChild(r)}))`;
+const serializedLoader = `new Promise(((_r,_j)=>{const _c=window.__lpScriptChain||(window.__lpScriptChain=Promise.resolve());window.__lpScriptChain=_c.then(()=>new Promise(_f=>{const r=document.createElement("script"),_d=()=>_f();r.onload=()=>{try{_r(Xe.pop()(s(e)))}catch(e){_j(new it("invalid module"))}r.remove(),_d()},r.onerror=()=>{_j(new it("unable to load module")),r.remove(),_d()},r.async=!0,r.src=e,window.define=ht,document.head.appendChild(r)}))}))`;
+let bundleJs = await readFile(bundleJsPath, 'utf8');
+if (bundleJs.includes(loaderPattern)) bundleJs = bundleJs.replace(loaderPattern, serializedLoader);
+bundleJs = localizeCdn(bundleJs);
+await writeFile(bundleJsPath, bundleJs);
 const artifact = async file => ({ path: path.basename(file), hash: sha(await readFile(file)) });
 const sourceHash = sha(await readFile(source));
 for (const node of stableNodes.filter(node => node.type === 'figure')) {
@@ -86,6 +101,6 @@ try {
     if (authorLabel && Array.isArray(snapshots[authorLabel])) node.outputs.static.push(...snapshots[authorLabel]);
   }
 } catch { /* The paper has no multi-parameter static snapshots. */ }
-const manifest = { schemaVersion: '1.0.0', paperId: 'demo', version: '0.1.0', sourceHash, builtAt: new Date().toISOString(), upstreamCommit: process.env.UPSTREAM_COMMIT || '2d3fb6a3c583234a1e99bbfeeada139b8041b0aa', nodes: stableNodes, artifacts: { html: await artifact(htmlPath), pdf: await artifact(path.join(output, 'demo-static.pdf')), ast: await artifact(astPath), api: await artifact(apiPath) } };
+const manifest = { schemaVersion: '1.0.0', paperId: 'demo', version: '0.1.0', sourceHash, builtAt: new Date().toISOString(), upstreamCommit: process.env.UPSTREAM_COMMIT || '2d3fb6a3c583234a1e99bbfeeada139b8041b0aa', nodes: stableNodes, artifacts: { html: await artifact(htmlPath), pdf: await artifact(path.join(output, 'demo-static.pdf')), ast: await artifact(astPath), api: await artifact(apiPath), bundleJs: await artifact(bundleJsPath) } };
 await writeFile(path.join(output, 'manifest.json'), JSON.stringify(manifest, null, 2));
 console.log(`Created content bundle ${output}`);

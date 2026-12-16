@@ -5,25 +5,115 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Living Papers Plus 治理面板</title>
 <style>
-body{margin:0;background:#e7eeea;color:#17202a;font:16px/1.5 "Segoe UI",system-ui}
-header{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:1rem 1.25rem;background:#0e2420;color:#f3f6f4}
-h1{margin:0;font-size:1.25rem}
-a{color:#e8a317}
-main{max-width:70rem;margin:0 auto;padding:1.25rem}
-#status{color:#52616b}
-dl{display:grid;grid-template-columns:max-content 1fr;gap:.7rem 1.2rem;margin:1rem 0;padding:1rem 1.1rem;background:#fff;border:1px solid #d5e0d8;border-radius:14px}
-dt{font-weight:700}
-dd{margin:0}
-pre{background:#102a36;color:#e7eef2;padding:1rem;border-radius:14px;overflow:auto}
+:root{--ink:#0e2420;--ink2:#14302b;--brass:#e8a317;--line:#d5e0d8;--muted:#52616b;--paper:#e7eeea;--card:#fff;--ok:#1d6f5f;--warn:#9a6200;--bad:#b42318}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:#17202a;font:15px/1.55 "Segoe UI",system-ui}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;align-items:center;padding:1rem 1.4rem;background:var(--ink);color:#f3f6f4}
+.eyebrow{margin:0 0 .15rem;color:var(--brass);font:700 11px/1.2 "Segoe UI",system-ui;letter-spacing:.16em}
+h1{margin:0;font-size:1.28rem}
+header p.sub{margin:.2rem 0 0;color:#c9d7d2;font-size:.82rem}
+header nav{display:flex;gap:.5rem;flex-wrap:wrap}
+header a{color:#f3f6f4;text-decoration:none;border:1px solid #ffffff38;border-radius:999px;padding:.35rem .75rem;font-size:.8rem}
+header a:hover{background:#ffffff18}
+main{max-width:76rem;margin:0 auto;padding:1.1rem 1.25rem 2rem}
+.hero{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem 1.15rem;box-shadow:0 10px 24px #10202c12}
+.hero h2{margin:.15rem 0;font-size:1.5rem;color:var(--ink)}
+#status{margin:0;color:var(--muted);font-size:.8rem}
+.hero-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:.42rem .8rem;background:#f4f7f4;color:var(--ink)}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:hover{filter:brightness(.97)}
+button:disabled{opacity:.6;cursor:wait}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin:.9rem 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.72rem .8rem;box-shadow:0 8px 18px #10202c0d}
+.stat strong{display:block;font-size:1.08rem;color:var(--ink);overflow-wrap:anywhere}
+.stat span{color:var(--muted);font-size:.75rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:.95rem 1.05rem;margin:.85rem 0;box-shadow:0 8px 18px #10202c0d}
+.panel h2{margin:0 0 .65rem;font-size:1rem;color:var(--ink);display:flex;align-items:center;gap:.45rem}
+.panel h2::before{content:"";width:.55rem;height:.55rem;border-radius:50%;background:var(--brass)}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.42rem .9rem;margin:0}
+dt{color:var(--muted);font-size:.82rem}
+dd{margin:0;overflow-wrap:anywhere;font-size:.86rem}
+code,.mono{font:12px/1.5 ui-monospace,Consolas,monospace}
+.badge{display:inline-block;border-radius:999px;padding:.08rem .5rem;font:700 .72rem/1.5 "Segoe UI",system-ui;border:1px solid currentColor}
+.badge.ok{color:var(--ok);background:#e7f5ef}
+.badge.warn{color:var(--warn);background:#fff4d6}
+.badge.bad{color:var(--bad);background:#fde8e5}
+.badge.neutral{color:var(--muted);background:#f4f7f4}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th,td{text-align:left;padding:.5rem .55rem;border-bottom:1px solid #e3ece7;vertical-align:top}
+th{color:var(--muted);font-size:.76rem;font-weight:650}
+tr:last-child td{border-bottom:0}
+.subpanel{margin-top:.75rem;padding:.7rem .8rem;border:1px solid var(--line);border-radius:12px;background:#f8fbf9}
+.subpanel h3{margin:0 0 .35rem;font-size:.84rem;color:var(--ink)}
+.baseline-line{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin-bottom:.45rem;font-size:.86rem}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.35rem}
+.chip{font:12px/1.4 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:999px;padding:.12rem .5rem;background:#fff}
+.chip.changed{border-color:#e0b34d;background:#fff4d6;color:#5c3d00}
+.chip.added{border-color:#7fbfa6;background:#e7f5ef;color:#145c49}
+.chip.removed{border-color:#e39b92;background:#fde8e5;color:#8f1d14}
+.events{display:flex;flex-direction:column;gap:.3rem;max-height:20rem;overflow:auto}
+.event{display:grid;grid-template-columns:8.5rem minmax(0,1fr) 5rem 3.5rem 4rem;gap:.5rem;align-items:baseline;font-size:.8rem;padding:.34rem .45rem;border:1px solid #e3ece7;border-radius:8px;background:#f8fbf9}
+.event time{color:var(--muted);font:11px/1.4 ui-monospace,Consolas,monospace}
+.event .path{overflow-wrap:anywhere;font:12px/1.4 ui-monospace,Consolas,monospace}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.event{grid-template-columns:1fr 1fr}.event .path{grid-column:1/-1}dl{grid-template-columns:1fr}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header><h1>治理面板</h1><a href="/?paper=demo">返回阅读器</a></header>
+<header>
+  <div>
+    <p class="eyebrow">GOVERNANCE · 治理层</p>
+    <h1>Living Papers Plus 治理面板</h1>
+    <p class="sub">产物哈希 · 浏览器运行时 · 离线依赖镜像 · 内容指纹签名 · 基线差异</p>
+  </div>
+  <nav aria-label="页面导航">
+    <a href="/?paper=demo">返回阅读器</a>
+    <a href="/compare/">创新点导览</a>
+  </nav>
+</header>
 <main>
-<p id="status">正在加载…</p>
-<dl id="summary"></dl>
-<h2>近期 Edge 事件</h2>
-<pre id="logs"></pre>
+  <section class="hero" aria-live="polite">
+    <div>
+      <p id="status">正在加载…</p>
+      <h2 id="verdict">治理验证中</h2>
+      <p id="verdict-detail" class="muted" style="margin:0;color:#52616b;font-size:.84rem"></p>
+    </div>
+    <div class="hero-actions">
+      <button id="reverify" type="button" class="primary">重新验证</button>
+      <button id="set-baseline" type="button">设为基线</button>
+    </div>
+  </section>
+
+  <section class="grid" id="cards" aria-label="治理指标"></section>
+
+  <section class="panel">
+    <h2>内容指纹与签名</h2>
+    <dl id="identity"></dl>
+  </section>
+
+  <section class="panel">
+    <h2>产物与运行时哈希</h2>
+    <table aria-label="产物哈希">
+      <thead><tr><th>产物</th><th>路径</th><th>哈希</th><th>校验</th></tr></thead>
+      <tbody id="artifact-rows"></tbody>
+    </table>
+    <div class="subpanel" id="runtime-detail"></div>
+    <div class="subpanel" id="vendor-detail"></div>
+  </section>
+
+  <section class="panel">
+    <h2>治理基线对比</h2>
+    <div class="baseline-line" id="baseline-summary"></div>
+    <dl id="baseline-detail"></dl>
+    <div id="baseline-changes"></div>
+  </section>
+
+  <section class="panel">
+    <h2>近期 Edge 事件</h2>
+    <div class="events" id="events"></div>
+  </section>
 </main>
 <script type="module" src="/governance/app.js"></script>
 </body>

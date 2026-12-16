@@ -51,6 +51,7 @@ export interface Artifacts {
   pdf: Artifact;
   ast: Artifact;
   api: Artifact;
+  bundleJs?: Artifact;
 }
 export interface Artifact {
   path: string;

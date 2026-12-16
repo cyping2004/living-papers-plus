@@ -40,7 +40,7 @@
       "additionalProperties": false
     },
     "artifact": { "type": "object", "required": ["path", "hash"], "properties": { "path": { "type": "string" }, "hash": { "$ref": "#/$defs/hash" } }, "additionalProperties": false },
-    "artifacts": { "type": "object", "required": ["html", "pdf", "ast", "api"], "properties": { "html": { "$ref": "#/$defs/artifact" }, "pdf": { "$ref": "#/$defs/artifact" }, "ast": { "$ref": "#/$defs/artifact" }, "api": { "$ref": "#/$defs/artifact" } }, "additionalProperties": false }
+    "artifacts": { "type": "object", "required": ["html", "pdf", "ast", "api"], "properties": { "html": { "$ref": "#/$defs/artifact" }, "pdf": { "$ref": "#/$defs/artifact" }, "ast": { "$ref": "#/$defs/artifact" }, "api": { "$ref": "#/$defs/artifact" }, "bundleJs": { "$ref": "#/$defs/artifact" } }, "additionalProperties": false }
   },
   "additionalProperties": false
 }

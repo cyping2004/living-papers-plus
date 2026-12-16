@@ -3,74 +3,210 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>原论文与四层架构对照</title>
+<title>创新点导览 · 原论文与四层架构对照</title>
 <style>
-body{margin:0;font:16px/1.5 "Segoe UI",system-ui;color:#17202a;background:#e7eeea}
-header,main{max-width:1180px;margin:0 auto;padding:1.25rem}
+:root{--ink:#0e2420;--ink2:#14302b;--brass:#e8a317;--line:#d5e0d8;--muted:#52616b;--paper:#e7eeea;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 "Segoe UI",system-ui;color:#17202a;background:var(--paper)}
+header,main{max-width:1180px;margin:0 auto;padding:1.2rem}
 header{padding-bottom:0}
-h1{font-size:1.7rem;margin:0 0 .4rem}
-h2{font-size:1.15rem;margin:1.6rem 0 .6rem}
+.eyebrow{margin:0 0 .2rem;color:#9a6200;font:700 11px/1.2 "Segoe UI",system-ui;letter-spacing:.16em}
+h1{font-size:1.7rem;margin:0 0 .4rem;color:var(--ink)}
+h2{font-size:1.12rem;margin:1.5rem 0 .6rem;color:var(--ink)}
 p{margin:.4rem 0}
 a{color:#0e2420;font-weight:650}
-.lead{max-width:46rem}
-.pair,.views,.shots,.stats{display:grid;gap:.8rem}
+.lead{max-width:52rem}
+.top-nav{display:flex;gap:.5rem;flex-wrap:wrap}
+.top-nav a{text-decoration:none;border:1px solid #0e242033;border-radius:999px;padding:.32rem .72rem;background:#fff;font-size:.8rem}
+.top-nav a.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pair,.views,.shots,.stats,.innovations{display:grid;gap:.8rem}
 .pair,.views{grid-template-columns:1fr 1fr}
-.card,figure{background:#fff;border:1px solid #d5e0d8;border-radius:14px;padding:.85rem;box-shadow:0 8px 20px #10202c0d}
-.card h3,figure h3{margin:.1rem 0 .35rem;font-size:1rem}
-.muted{color:#52616b;font-size:.92rem}
-figure{border-top:4px solid #0e2420}
+.innovations{grid-template-columns:repeat(3,minmax(0,1fr));margin:.6rem 0}
+.card,figure{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.85rem;box-shadow:0 8px 20px #10202c0d}
+.card h3,figure h3{margin:.1rem 0 .35rem;font-size:1rem;color:var(--ink)}
+.muted{color:var(--muted);font-size:.9rem}
+.tag{display:inline-block;font:700 10px/1.5 "Segoe UI",system-ui;letter-spacing:.06em;border-radius:999px;padding:.08rem .45rem;background:#e7eeea;color:var(--ink);margin-bottom:.25rem}
+.tag.edge{background:#fff4d6;color:#7a4b00}
+.tag.reader{background:#e0eef0;color:#145c63}
+.tag.content{background:#f3ead9;color:#6b4c1e}
+.tag.gov{background:#e7f5ef;color:#145c49}
+.innovation ul{margin:.3rem 0 0;padding-left:1.1rem;font-size:.88rem}
+.innovation li{margin:.16rem 0}
+figure{border-top:4px solid var(--ink)}
 figure.mobile{border-top-color:#121a22;background:#f4f7f8}
 figure.assistive{border-top-color:#9a3412;background:#fff6e8}
 figure.static{border-top-color:#8a5a2b;background:#fbf7ef}
 iframe{width:100%;height:460px;border:0;border-radius:10px;background:#fff}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:.9rem}
+th,td{text-align:left;padding:.58rem .72rem;border-bottom:1px solid #e3ece7;vertical-align:top}
+th{background:var(--ink);color:#f3f6f4;font-weight:650}
+tr:last-child td{border-bottom:0}
 .shots{grid-template-columns:repeat(4,1fr)}
 .shots figure{padding:.55rem}
-.shots img{width:100%;height:auto;background:#fff}
+.shots img{width:100%;height:auto;background:#fff;border-radius:6px}
 .stats{grid-template-columns:repeat(4,1fr)}
-.stats strong{display:block;font-size:1.35rem;color:#0e2420}
-ol{margin:.3rem 0 0;padding-left:1.2rem}
-@media(max-width:800px){.pair,.views,.shots,.stats{grid-template-columns:1fr}}
+.stats strong{display:block;font-size:1.12rem;color:var(--ink);overflow-wrap:anywhere}
+.stats span{font-size:.76rem;color:var(--muted)}
+.evidence{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:.55rem}
+.evidence-item{display:flex;gap:.55rem;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:.55rem .65rem;background:#f8fbf9;font-size:.84rem}
+.evidence-item b{display:block;color:var(--ink)}
+.evidence-item span{color:var(--muted);font-size:.78rem}
+.ok-dot,.bad-dot{flex:none;width:.62rem;height:.62rem;border-radius:50%;margin-top:.32rem;background:#1d6f5f}
+.bad-dot{background:#b42318}
+.card.ok-card{border-color:#7fbfa6;background:#f4fbf7}
+.card.bad-card{border-color:#e39b92;background:#fdf1ef}
+ol{margin:.3rem 0 0;padding-left:1.25rem}
+ol li{margin:.28rem 0}
+.route{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+@media(max-width:900px){.innovations{grid-template-columns:1fr 1fr}}
+@media(max-width:800px){.pair,.views,.shots,.stats,.route{grid-template-columns:1fr}.innovations{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
-<p><a href="/?paper=demo">返回阅读器</a></p>
+<p class="eyebrow">SHOWCASE · 创新点导览</p>
 <h1>原论文阅读方式与四层架构对照</h1>
-<p class="lead">原论文把编译出的 HTML 直接当作阅读器，交互留在打开页面的浏览器里。本项目不改上游编译器，在同一篇内容包外增加内容、边缘、终端和治理四层。下面用 Demo 的同一次构建并排显示结果。</p>
+<p class="lead">原论文把编译出的 HTML 直接当作阅读器：交互留在当前浏览器，换设备、断网或动态图失败时没有第二条路径。本项目保持上游编译器只读，在内容包外增加内容、边缘、终端和治理四层，并把四种阅读视图做成结构不同的终端形态。下面每个创新点都能在页面中直接点击验证。</p>
+<nav class="top-nav">
+  <a class="primary" href="/?paper=demo">打开 Demo 阅读器</a>
+  <a href="/governance/?paper=demo">打开治理面板</a>
+  <a href="/papers/demo/sections/sec:intro?view=static">查看静态归档</a>
+</nav>
 </header>
 <main>
 <section class="pair">
 <article class="card">
 <h3>原论文</h3>
-<p>一次编译得到交互网页和 PDF。读者打开的就是这个网页。换设备、断网或动态图截图失败时，没有第二条阅读路径。</p>
-<p class="muted">对照物是桌面版：它保留上游脚本，滑块仍由浏览器重画。</p>
+<p>一次编译得到交互网页和 PDF，读者打开的就是这个网页。滑块在页面内计算；没有会话、离线回退、语义降级或可验证的内容治理。</p>
+<p class="muted">对照物是桌面版正文：它保留上游脚本，滑块仍由浏览器重画。</p>
 </article>
 <article class="card">
 <h3>四层之后</h3>
 <ol>
-<li>内容层把这次编译收成带哈希的内容包。</li>
-<li>边缘层按视图分发，并保存会话与批注。</li>
-<li>终端层提供移动、辅助和静态三种降级。</li>
-<li>治理层核对节点、产物、缓存和会话是否属于这一版。</li>
+<li><b>内容层</b>把这次编译收成带哈希与稳定节点 ID 的内容包，生成静态快照与辅助说明。</li>
+<li><b>边缘层</b>按视图分发与缓存，持久化会话和 Yjs 批注，通过 SSE 广播在线成员、阅读位置与协作者滚动。</li>
+<li><b>终端层</b>提供桌面、移动、辅助、静态四种结构不同的阅读界面，并接管离线缓存与自动降级。</li>
+<li><b>治理层</b>校验产物 JS、浏览器运行时、离线依赖镜像、内容指纹签名与基线差异，报告真实结果。</li>
 </ol>
 </article>
 </section>
 
-<h2>同一篇文章的四种阅读结果</h2>
+<h2>六个核心创新点与前端入口</h2>
+<section class="innovations">
+<article class="card innovation">
+<span class="tag reader">终端层</span>
+<h3>1 · 四视图结构分化</h3>
+<p class="muted">不是换配色，而是四种阅读形态与对应交互。</p>
+<ul>
+<li>桌面：三栏协作结构 + 原论文交互脚本</li>
+<li>移动：应用式底栏 + 交互图降级构建期快照</li>
+<li>辅助：无语义侧栏 + 字号 / 高对比 / 朗读 / 贴近图的说明</li>
+<li>静态：归档页面 + PDF + 快照 + 来源哈希</li>
+</ul>
+</article>
+<article class="card innovation">
+<span class="tag edge">终端 + 边缘</span>
+<h3>2 · 离线完整降级与依赖本地化</h3>
+<p class="muted">Service Worker 只预缓存桌面与静态视图，并镜像全部交互依赖；移动 / 辅助不写入离线缓存。</p>
+<ul>
+<li>Plot / d3 / Inputs / KaTeX / highlight / htl 及字体本地化（68 个文件），无外网 CDN 请求</li>
+<li>离线桌面仍可水合交互图；离线切换移动 / 辅助时自动回退静态归档并显示明显提示</li>
+<li>联网后点击「重试当前视图」恢复交互</li>
+</ul>
+</article>
+<article class="card innovation">
+<span class="tag edge">边缘层</span>
+<h3>3 · 实时协作与跨设备接力</h3>
+<p class="muted">同一会话在设备之间同步视图、章节、滚动位置、在线成员与批注。</p>
+<ul>
+<li>成员在线列表与可修改昵称；SSE 实时广播加入 / 离开 / 视图变化</li>
+<li>Yjs CRDT 批注合并 + 正文锚点高亮 + 点击高亮定位</li>
+<li>批注导出 JSON / Markdown；二维码接力页</li>
+</ul>
+</article>
+<article class="card innovation">
+<span class="tag content">内容 + 边缘</span>
+<h3>4 · 边缘缓存与构建期快照</h3>
+<p class="muted">内容寻址缓存键 + 按参数分发构建期快照，不冒充实时计算。</p>
+<ul>
+<li>按内容版本缓存四种视图，响应头暴露 HIT / MISS 与回退原因</li>
+<li>参数图 n = 2 / 8 / 20 与 R 图在构建期生成</li>
+<li>移动端直接使用构建期快照替换交互节点</li>
+</ul>
+</article>
+<article class="card innovation">
+<span class="tag gov">治理层</span>
+<h3>5 · 治理闭环</h3>
+<p class="muted">运行时核对实际执行内容，而不只检查静态清单。</p>
+<ul>
+<li>产物哈希含可执行 <code>bundle.js</code>、HTML 锚点、AST 节点与 PDF 标签</li>
+<li>浏览器运行时 <code>lp-runtime.js</code> 与 68 个离线依赖镜像逐文件哈希核对</li>
+<li>内容指纹 + HMAC 签名 + 基线差异对比与一键设为基线</li>
+</ul>
+</article>
+<article class="card innovation">
+<span class="tag content">架构约束</span>
+<h3>6 · 上游只读的外部扩展</h3>
+<p class="muted">不修改 <code>upstream/</code>，四层都作为外部系统演进。</p>
+<ul>
+<li><code>lp-ext/</code> 包装上游编译器并补充稳定锚点、manifest 与 Web 兼容修正</li>
+<li>四种视图由 Edge 在响应时外部组合，不动源论文</li>
+<li>PWA shell 与本地依赖镜像可独立升级</li>
+</ul>
+</article>
+</section>
+
+<h2>四种页面结构：不是换配色，而是换阅读形态</h2>
 <div class="views">
-<figure><h3>桌面版</h3><p class="muted">顶上有一条深色标记，正文仍是原论文版式，滑块还在。</p><iframe title="桌面版" src="/papers/demo/sections/sec:intro?view=desktop"></iframe></figure>
-<figure class="mobile"><h3>移动版</h3><p class="muted">收成窄屏白卡片。原来的交互位置显示「交互已关闭」。</p><iframe title="移动版" src="/papers/demo/sections/sec:intro?view=mobile"></iframe></figure>
-<figure class="assistive"><h3>辅助版</h3><p class="muted">米色大字页面，深色「图表说明」放在正文前面。</p><iframe title="辅助版" src="/papers/demo/sections/sec:intro?view=assistive"></iframe></figure>
-<figure class="static"><h3>静态版</h3><p class="muted">单独的归档页，给出 PDF 和构建期图片。</p><iframe title="静态版" src="/papers/demo/sections/sec:intro?view=static"></iframe></figure>
+<figure><h3>桌面 · 交互可离线</h3><p class="muted">三栏协作结构：左侧章节与四层状态，中间保留原论文脚本，右侧实时批注、边缘快照与内容包验证。</p><iframe title="桌面版" src="/papers/demo/sections/sec:intro?view=desktop"></iframe></figure>
+<figure class="mobile"><h3>移动 · 接力窄屏</h3><p class="muted">应用式底栏切换目录 / 批注 / 工具；脚本移除后，交互图自动降级为内容层构建期快照。</p><iframe title="移动版" src="/papers/demo/sections/sec:intro?view=mobile"></iframe></figure>
+<figure class="assistive"><h3>辅助 · 语义朗读</h3><p class="muted">无侧栏沉浸阅读，工具条支持字号、高对比与朗读；图表说明贴近对应图片而不是堆在文首。</p><iframe title="辅助版" src="/papers/demo/sections/sec:intro?view=assistive"></iframe></figure>
+<figure class="static"><h3>静态 · 归档验证</h3><p class="muted">归档结构给出 PDF、参数快照与内容包来源哈希；右侧面板专注做治理验证。</p><iframe title="静态版" src="/papers/demo/sections/sec:intro?view=static"></iframe></figure>
 </div>
 
+<h2>能力差距</h2>
+<table>
+<thead><tr><th>能力</th><th>原论文</th><th>Living Papers Plus</th></tr></thead>
+<tbody>
+<tr><td>阅读状态与协作</td><td>只存在于当前浏览器页面</td><td>SQLite 会话持久化，视图 / 章节 / 滚动位置跨设备同步；在线成员昵称与状态广播</td></tr>
+<tr><td>跨设备接力与批注</td><td>无</td><td>二维码接力 + SSE 实时推送 + Yjs CRDT 批注合并 + 正文锚点高亮 + JSON / Markdown 导出</td></tr>
+<tr><td>离线与降级</td><td>断网、动态图失败或 CDN 不可用即空白或报错</td><td>Service Worker 预缓存桌面 / 静态视图与全部交互依赖；离线移动 / 辅助自动回退静态归档并明确提示；离线桌面仍可交互</td></tr>
+<tr><td>辅助阅读</td><td>无专门视图</td><td>内容层生成图表说明，终端提供字号 / 高对比 / 朗读工具条</td></tr>
+<tr><td>内容治理</td><td>无</td><td>核对产物（含可执行 JS）、HTML 锚点、AST、浏览器运行时、离线依赖镜像、内容指纹签名与基线差异</td></tr>
+</tbody>
+</table>
+
+<h2>创新点运行证据（实时读取）</h2>
+<section class="evidence" id="evidence"></section>
+
 <h2>参数图在构建期算好</h2>
-<p class="muted">原论文要等读者浏览器重画曲线。内容层预先生成 n = 2、8、20 三张曲线快照，R 分析图也在构建期输出，边缘直接分发这些图片。拖动桌面版滑块仍在浏览器里计算，边缘还不会按新的 n 现算。</p>
+<p class="muted">原论文要等读者浏览器重画曲线。内容层预先生成 n = 2、8、20 三张曲线快照，R 分析图也在构建期输出，边缘直接分发这些图片并报告缓存命中。拖动桌面版滑块仍在浏览器里计算，边缘还不会按新的 n 现算。</p>
 <div class="shots" id="shots"></div>
 
-<h2>这一版现在的运行证据</h2>
+<h2>现场汇报演示路线</h2>
+<section class="route">
+<article class="card">
+<h3>阅读器与协作</h3>
+<ol>
+<li>打开 Demo 阅读器，点击「验证内容」，右侧显示产物 / 运行时 / 离线镜像 / 指纹签名 / 基线结论。</li>
+<li>用二维码或复制会话链接开第二个窗口，修改昵称；两边分别切换视图、滚动正文、添加批注。</li>
+<li>观察在线成员数、滚动同步、Yjs 批注合并、正文高亮，以及导出 JSON / Markdown。</li>
+<li>切到移动 / 辅助 / 静态，观察四种页面结构与交互差异。</li>
+</ol>
+</article>
+<article class="card">
+<h3>离线与治理</h3>
+<ol>
+<li>在浏览器开发者工具切换 Offline，刷新后仍可阅读桌面视图并操作 Plot 滑块与 Inputs 表单。</li>
+<li>离线切到移动或辅助视图，观察「离线回退」提示和自动切换的静态归档；联网后点「重试当前视图」恢复。</li>
+<li>打开治理面板，查看产物哈希表、运行时与 68 个离线依赖文件校验、内容指纹签名与基线对比。</li>
+<li>点击「设为基线」或「重新验证」，观察基线状态与 Edge 事件流。</li>
+</ol>
+</article>
+</section>
+
+<h2>这一版现在的运行统计</h2>
 <div class="stats" id="stats"></div>
-<p class="muted">跨设备要打开第二个窗口：在阅读器点击「在另一设备继续阅读」，用同一个会话地址查看批注是否同步。<a href="/?paper=demo">打开 Demo 阅读器</a>，<a href="/governance/?paper=demo">打开治理页</a>。</p>
 </main>
 <script type="module" src="/compare/app.js"></script>
 </body>

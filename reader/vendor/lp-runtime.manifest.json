@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "@living-papers/runtime",
+  "version": "0.1.9",
+  "upstreamCommit": "2d3fb6a3c583234a1e99bbfeeada139b8041b0aa",
+  "file": "/reader/vendor/lp-runtime.js",
+  "bytes": 132252,
+  "sha256": "5f7ae8344c736361accd9760940a8a3786e02c066ae03b9e49971e9823cd4c5c",
+  "signedAt": "2026-12-16T12:24:25.609Z",
+  "cdnBase": "/reader/vendor/cdn/"
+}
