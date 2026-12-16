@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>原论文与四层架构对照</title>
+<style>
+body{margin:0;font:16px/1.5 "Segoe UI",system-ui;color:#17202a;background:#e7eeea}
+header,main{max-width:1180px;margin:0 auto;padding:1.25rem}
+header{padding-bottom:0}
+h1{font-size:1.7rem;margin:0 0 .4rem}
+h2{font-size:1.15rem;margin:1.6rem 0 .6rem}
+p{margin:.4rem 0}
+a{color:#0e2420;font-weight:650}
+.lead{max-width:46rem}
+.pair,.views,.shots,.stats{display:grid;gap:.8rem}
+.pair,.views{grid-template-columns:1fr 1fr}
+.card,figure{background:#fff;border:1px solid #d5e0d8;border-radius:14px;padding:.85rem;box-shadow:0 8px 20px #10202c0d}
+.card h3,figure h3{margin:.1rem 0 .35rem;font-size:1rem}
+.muted{color:#52616b;font-size:.92rem}
+figure{border-top:4px solid #0e2420}
+figure.mobile{border-top-color:#121a22;background:#f4f7f8}
+figure.assistive{border-top-color:#9a3412;background:#fff6e8}
+figure.static{border-top-color:#8a5a2b;background:#fbf7ef}
+iframe{width:100%;height:460px;border:0;border-radius:10px;background:#fff}
+.shots{grid-template-columns:repeat(4,1fr)}
+.shots figure{padding:.55rem}
+.shots img{width:100%;height:auto;background:#fff}
+.stats{grid-template-columns:repeat(4,1fr)}
+.stats strong{display:block;font-size:1.35rem;color:#0e2420}
+ol{margin:.3rem 0 0;padding-left:1.2rem}
+@media(max-width:800px){.pair,.views,.shots,.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<p><a href="/?paper=demo">返回阅读器</a></p>
+<h1>原论文阅读方式与四层架构对照</h1>
+<p class="lead">原论文把编译出的 HTML 直接当作阅读器，交互留在打开页面的浏览器里。本项目不改上游编译器，在同一篇内容包外增加内容、边缘、终端和治理四层。下面用 Demo 的同一次构建并排显示结果。</p>
+</header>
+<main>
+<section class="pair">
+<article class="card">
+<h3>原论文</h3>
+<p>一次编译得到交互网页和 PDF。读者打开的就是这个网页。换设备、断网或动态图截图失败时，没有第二条阅读路径。</p>
+<p class="muted">对照物是桌面版：它保留上游脚本，滑块仍由浏览器重画。</p>
+</article>
+<article class="card">
+<h3>四层之后</h3>
+<ol>
+<li>内容层把这次编译收成带哈希的内容包。</li>
+<li>边缘层按视图分发，并保存会话与批注。</li>
+<li>终端层提供移动、辅助和静态三种降级。</li>
+<li>治理层核对节点、产物、缓存和会话是否属于这一版。</li>
+</ol>
+</article>
+</section>
+
+<h2>同一篇文章的四种阅读结果</h2>
+<div class="views">
+<figure><h3>桌面版</h3><p class="muted">顶上有一条深色标记，正文仍是原论文版式，滑块还在。</p><iframe title="桌面版" src="/papers/demo/sections/sec:intro?view=desktop"></iframe></figure>
+<figure class="mobile"><h3>移动版</h3><p class="muted">收成窄屏白卡片。原来的交互位置显示「交互已关闭」。</p><iframe title="移动版" src="/papers/demo/sections/sec:intro?view=mobile"></iframe></figure>
+<figure class="assistive"><h3>辅助版</h3><p class="muted">米色大字页面，深色「图表说明」放在正文前面。</p><iframe title="辅助版" src="/papers/demo/sections/sec:intro?view=assistive"></iframe></figure>
+<figure class="static"><h3>静态版</h3><p class="muted">单独的归档页，给出 PDF 和构建期图片。</p><iframe title="静态版" src="/papers/demo/sections/sec:intro?view=static"></iframe></figure>
+</div>
+
+<h2>参数图在构建期算好</h2>
+<p class="muted">原论文要等读者浏览器重画曲线。内容层预先生成 n = 2、8、20 三张曲线快照，R 分析图也在构建期输出，边缘直接分发这些图片。拖动桌面版滑块仍在浏览器里计算，边缘还不会按新的 n 现算。</p>
+<div class="shots" id="shots"></div>
+
+<h2>这一版现在的运行证据</h2>
+<div class="stats" id="stats"></div>
+<p class="muted">跨设备要打开第二个窗口：在阅读器点击「在另一设备继续阅读」，用同一个会话地址查看批注是否同步。<a href="/?paper=demo">打开 Demo 阅读器</a>，<a href="/governance/?paper=demo">打开治理页</a>。</p>
+</main>
+<script type="module" src="/compare/app.js"></script>
+</body>
+</html>
